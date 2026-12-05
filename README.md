@@ -636,10 +636,11 @@ SIP-Nachricht mit auf - nur zur Fehlersuche.
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 0.6.0 (2026-12-05)
 - (@GermanBluefox) Added the registration at a FRITZ!Box as IP phone (tab FRITZ!Box): its door bells and phones ring at a subscriber or group of the adapter, and the subscribers can dial its internal numbers (`**610`, `**9`). States `fritzbox.registered` and `fritzbox.status`; `getCalls` shows the number and name the FRITZ!Box sends, and `answer` works for its calls, too. `pjsip.conf` is now written with mode `0600`
 - (@GermanBluefox) The container uses `ubuntu:26.04` with Asterisk 22 (before: `ubuntu:24.04`, Asterisk 20): after the update the container is created again and installs Asterisk once more, which takes a few minutes
 - (@GermanBluefox) Updated the packages
+
 ### 0.5.0 (2026-11-23)
 - (@GermanBluefox) Added the standard commands of the shared catalog: phone.call, phone.hangup, phone.getCalls; `call` takes names, finds `from` by itself where it can (`room`), refuses `text` (cannot be spoken), and errors carry `reason` and `candidates`
 
