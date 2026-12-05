@@ -642,7 +642,7 @@ SIP-Nachricht mit auf - nur zur Fehlersuche.
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 0.7.0 (2026-12-05)
 - (@GermanBluefox) Phone: the second camera can have a station of its own (number and action button), e.g. the gate: while its picture is shown, the call button calls its number and the action button does its action, and a call from or to this number starts with its picture
 
 ### 0.6.0 (2026-12-05)
