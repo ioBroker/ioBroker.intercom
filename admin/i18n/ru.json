@@ -88,5 +88,21 @@
     "Ring time (s)": "Время вызова (с)",
     "2 to 6 digits, not the number of a subscriber or of the echo test": "От 2 до 6 цифр, не номер абонента и не эхо-тест",
     "Select at least one subscriber": "Выберите хотя бы одного абонента",
-    "hint_groups": "Номер группы вызывает всех её участников одновременно, например виджеты телефона и FRITZ!Box: домофон звонит на номер группы. Кто ответит первым, принимает звонок, остальные телефоны перестают звонить. Участники, которые сейчас не зарегистрированы, пропускаются."
+    "hint_groups": "Номер группы вызывает всех её участников одновременно, например виджеты телефона и FRITZ!Box: домофон звонит на номер группы. Кто ответит первым, принимает звонок, остальные телефоны перестают звонить. Участники, которые сейчас не зарегистрированы, пропускаются.",
+    "Register Asterisk as IP phone at the FRITZ!Box": "Зарегистрировать Asterisk как IP-телефон на FRITZ!Box",
+    "Address of the FRITZ!Box": "Адрес FRITZ!Box",
+    "help_fritzbox_host": "IP-адрес или имя хоста, например 192.168.178.1",
+    "IP address or host name, optionally with :port": "IP-адрес или имя хоста, при необходимости с :порт",
+    "User name of the IP phone": "Имя пользователя IP-телефона",
+    "help_fritzbox_user": "Как указано в FRITZ!Box для этого IP-телефона",
+    "Letters, digits, . _ + -": "Буквы, цифры, . _ + -",
+    "Password of the IP phone": "Пароль IP-телефона",
+    "Required": "Обязательно",
+    "Calls of the FRITZ!Box ring at": "Вызовы FRITZ!Box звонят на",
+    "help_fritzbox_target": "Абонент или группа, например группа планшетов",
+    "Select a subscriber or a group": "Выберите абонента или группу",
+    "Phones may dial the internal numbers of the FRITZ!Box": "Телефоны могут набирать внутренние номера FRITZ!Box",
+    "help_fritzbox_dial": "например **610 для DECT-телефона или **9 для всех телефонов FRITZ!Box",
+    "Registration": "Регистрация",
+    "hint_fritzbox": "Asterisk регистрируется на FRITZ!Box как IP-телефон. FRITZ!Box вызывает его, как и свои другие телефоны, например при нажатии кнопки звонка или при групповом вызове **9, а вызов звонит здесь у абонента или группы. Телефония FRITZ!Box остаётся без изменений. В FRITZ!Box: Telephony > Telephony Devices > Configure New Device > Telephone > LAN/WLAN (IP telephone), задайте имя пользователя и пароль и добавьте новый IP-телефон в цели вызова кнопок звонка."
 }

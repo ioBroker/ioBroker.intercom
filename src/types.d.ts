@@ -94,6 +94,19 @@ export interface AsteriskAdapterConfig {
     groups: RingGroup[];
     /** Snapshot proxy */
     cameras: CameraEntry[];
+
+    /** Asterisk registers as IP phone at a FRITZ!Box */
+    fritzboxEnabled: boolean;
+    /** IP address or host name of the FRITZ!Box, optionally with `:port` */
+    fritzboxHost: string;
+    /** User name of the IP phone in the FRITZ!Box */
+    fritzboxUser: string;
+    /** Password of the IP phone. Encrypted and protected */
+    fritzboxPassword: string;
+    /** Subscriber or group that rings for the calls of the FRITZ!Box */
+    fritzboxTarget: string;
+    /** Subscribers can dial the internal numbers of the FRITZ!Box (`**610`, `**9`) */
+    fritzboxDial: boolean;
     /** The passwords of `subscribers` are still clear text (default subscribers of io-package.json) */
     subscribersPlain?: boolean;
 }

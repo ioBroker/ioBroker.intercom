@@ -27,6 +27,7 @@ Classic SIP phones and door intercoms (UDP) are supported as well.
 - Docker container managed by the adapter (`@iobroker/plugin-docker`), or an Asterisk of your own
 - Configuration changes are applied by an AMI reload, without dropping running calls
 - Registration and call state of every subscriber in states
+- Asterisk as IP phone of a **FRITZ!Box**: its door bells and phones ring at the subscribers of the adapter
 - Echo test on extension `600` and a WebRTC test page
 
 ### Requirements
@@ -46,14 +47,15 @@ Classic SIP phones and door intercoms (UDP) are supported as well.
    **Subscribers** - the adapter warns in the log as long as they are in use. Leave a password empty to get a
    random one.
 3. The adapter writes the configuration and starts the container `iob_intercom_0_asterisk`
-   (image `ubuntu:24.04`). On the first start Asterisk is installed with `apt` - **this takes a few minutes**.
-   `info.connection` becomes `true` once the adapter is connected to Asterisk.
+   (image `ubuntu:26.04`, Asterisk 22). On the first start Asterisk is installed with `apt` - **this takes a few
+   minutes**. `info.connection` becomes `true` once the adapter is connected to Asterisk.
 4. Open the test page `https://<ip>:8089/static/test.html` (button in the subscribers tab) and accept the
    certificate warning. **Without this step the browser refuses the WSS connection.**
 5. Sign in as `100`, call `600` (echo test: you hear "hello world" and then yourself).
 6. Register the phone app as `101` (server `<ip>`, UDP port 5060, realm `iobroker`) and call each other.
 
-Ports on the host: TCP `8089` (HTTPS/WSS), UDP `10000-20000` (RTP), UDP `5060` only if SIP phones are configured.
+Ports on the host: TCP `8089` (HTTPS/WSS), UDP `10000-20000` (RTP), UDP `5060` only if SIP phones or the
+registration at a FRITZ!Box are configured.
 AMI (`5038`) and plain HTTP (`8088`) only listen on `127.0.0.1`.
 
 ### Clients
@@ -95,10 +97,36 @@ so the door intercom calls one number and every phone in the house rings. The fi
 the other phones stop ringing. Members that are not registered at the moment are left out; if none is registered,
 the call ends at once. A group number must not be the number of a subscriber.
 
-A FRITZ!Box (and with it its DECT phones) joins as a subscriber of type SIP: in the FRITZ!Box add a phone number of
-"another provider" with the extension as number, user and authentication name, the address of Asterisk as registrar
-and proxy and the transport UDP; disable "Insert area code for outgoing calls". Then let the FRITZ!Fon react to this
-number.
+To let the phones of a FRITZ!Box ring as well, see [FRITZ!Box](#fritzbox).
+
+### FRITZ!Box
+
+In the tab **FRITZ!Box** Asterisk registers at a FRITZ!Box as an IP phone. The FRITZ!Box rings it like any of its
+own phones - for a door bell button, the group call `**9` or a call to its internal number - and the call rings at
+the subscriber or group selected under "Calls of the FRITZ!Box ring at", e.g. the group of the wall tablets. The
+first one who answers takes the call, a DECT phone or a tablet; the others stop ringing. The phones show the number
+and the name that the FRITZ!Box sends, e.g. the name of the door bell button. The telephony of the FRITZ!Box stays
+as it is: its own phones keep ringing even if ioBroker is down.
+
+1. In the FRITZ!Box: Telephony > Telephony Devices > Configure New Device > Telephone > LAN/WLAN (IP telephone).
+   Choose a user name and a password, as long as the FRITZ!Box demands.
+2. Add the new IP phone to the targets of the door bell buttons of the door intercom. The group call `**9` rings it
+   anyway.
+3. Enter the address of the FRITZ!Box (e.g. `192.168.178.1`), the user name and the password in the tab
+   **FRITZ!Box** and select the subscriber or group that rings.
+4. `fritzbox.registered` becomes `true`, and the FRITZ!Box shows the IP phone as registered.
+
+With "Phones may dial the internal numbers of the FRITZ!Box" (default) the subscribers can call `**610` (a DECT
+phone), `**9` (all phones of the FRITZ!Box) and its other internal numbers.
+
+To open the door from a tablet, the action button of the widget sends its DTMF tones through the FRITZ!Box to the
+door intercom - try whether your FRITZ!Box passes them on. If not, let the button set a state and open the door with
+a script (e.g. the HTTP interface of the door intercom).
+
+The other way round also works and can be used at the same time: the FRITZ!Box joins as a subscriber of type SIP.
+In the FRITZ!Box add a phone number of "another provider" with the extension as number, user and authentication
+name, the address of Asterisk as registrar and proxy and the transport UDP; disable "Insert area code for outgoing
+calls". Then let the FRITZ!Fon react to this number. For the FRITZ!Box these are external calls on that number.
 
 ### vis-2 widget "Phone"
 
@@ -198,6 +226,8 @@ UniFi Protect: create an API key in UniFi OS (Settings → Control Plane → Int
 | `subscribers.<ext>.contacts`          | number of registered contacts                      |
 | `subscribers.<ext>.userAgent`         | user agent of the client                           |
 | `subscribers.<ext>.state`             | `idle`, `ringing`, `inuse`, `unavailable`          |
+| `fritzbox.registered`                 | registered at the FRITZ!Box as IP phone            |
+| `fritzbox.status`                     | `Registered`, `Unregistered`, `Rejected`           |
 | `cameras.<name>.image`                | picture of the camera as data URL                  |
 | `cameras.<name>.error`                | error of the last fetch, empty when it works       |
 | `cameras.<name>.watch`                | `<ID>` / `-<ID>`: a browser shows the picture      |
@@ -260,7 +290,7 @@ Disable "Run Asterisk in Docker" and start the same container yourself:
 ```yaml
 services:
     asterisk:
-        image: ubuntu:24.04
+        image: ubuntu:26.04
         entrypoint: ['/bin/bash', '/etc/asterisk/iobroker/start.sh']
         network_mode: host
         restart: unless-stopped
@@ -275,8 +305,11 @@ and `modules.conf`.
 
 ### Security
 
-- Passwords are stored encrypted in ioBroker. Asterisk only gets `md5_cred` hashes (`auth_type=md5`).
-- Secrets in clear text only exist in `manager.conf` and `keys/asterisk.key` (both mode `0600`).
+- Passwords are stored encrypted in ioBroker. Asterisk only gets `md5_cred` hashes of the subscribers
+  (`auth_type=md5`).
+- Secrets in clear text only exist in `manager.conf`, `keys/asterisk.key` and - with the registration at a
+  FRITZ!Box - in `pjsip.conf` (the password of the IP phone); all of them have mode `0600`.
+- The calls of the FRITZ!Box are only accepted from its address, never because of a user name.
 - No anonymous access, no guest endpoint, legacy channel drivers (`chan_sip`, `chan_iax2`, ...) are not loaded.
 - All values that end up in the configuration files are sanitized (no line breaks, `[`, `;`, quotes).
 - Asterisk runs as root inside the container, because it has to read the key files of the host (mode `0600`).
@@ -298,6 +331,9 @@ dropped (never errors) and counted in a warning.
   or the address is not in the certificate.
 - **Call connects but no audio**: UDP `10000-20000` is blocked by a firewall, or the network of the clients is
   part of "Networks excluded from ICE".
+- **`fritzbox.status` is `Rejected`**: the user name or the password differ from the IP phone in the FRITZ!Box.
+  `Unregistered`: the FRITZ!Box is not reachable at the address, or UDP `5060` of the host is taken by another
+  program.
 - **Camera: "empty answer without a picture"** with a go2rtc URL (`:1984/api/frame.jpeg?src=...`, also the go2rtc
   of Frigate): go2rtc could not start the stream of the camera, the reason is in the log of go2rtc. For every
   picture go2rtc opens a new connection to the camera; a camera that allows only a few (Frigate or a recorder holds
@@ -337,6 +373,8 @@ zwischen Client und Asterisk. Klassische SIP-Telefone und Türsprechanlagen (UDP
 - Docker-Container wird vom Adapter verwaltet (`@iobroker/plugin-docker`), alternativ ein eigenes Asterisk
 - Konfigurationsänderungen werden per AMI-Reload übernommen, laufende Gespräche bleiben bestehen
 - Registrierung und Gesprächsstatus jedes Teilnehmers als States
+- Asterisk als IP-Telefon einer **FRITZ!Box**: ihre Klingeltasten und Telefone klingeln bei den Teilnehmern des
+  Adapters
 - Echo-Test auf Nebenstelle `600` und eine WebRTC-Testseite
 
 ### Voraussetzungen
@@ -356,16 +394,16 @@ zwischen Client und Asterisk. Klassische SIP-Telefone und Türsprechanlagen (UDP
    **Teilnehmer** - solange sie aktiv sind, warnt der Adapter im Log. Bleibt ein Passwort leer, wird ein
    zufälliges erzeugt.
 3. Der Adapter schreibt die Konfiguration und startet den Container `iob_intercom_0_asterisk`
-   (Image `ubuntu:24.04`). Beim ersten Start wird Asterisk per `apt` installiert - **das dauert einige Minuten**.
-   `info.connection` wird `true`, sobald der Adapter mit Asterisk verbunden ist.
+   (Image `ubuntu:26.04`, Asterisk 22). Beim ersten Start wird Asterisk per `apt` installiert - **das dauert
+   einige Minuten**. `info.connection` wird `true`, sobald der Adapter mit Asterisk verbunden ist.
 4. Testseite `https://<ip>:8089/static/test.html` öffnen (Button im Reiter Teilnehmer) und die
    Zertifikatswarnung bestätigen. **Ohne diesen Schritt lehnt der Browser die WSS-Verbindung ab.**
 5. Als `100` anmelden, `600` anrufen (Echo-Test: erst „hello world“, dann die eigene Stimme).
 6. Die Handy-App als `101` anmelden (Server `<ip>`, UDP-Port 5060, Realm `iobroker`) und sich gegenseitig
    anrufen. Die States unter `subscribers.*` folgen dem Verlauf.
 
-Ports auf dem Host: TCP `8089` (HTTPS/WSS), UDP `10000-20000` (RTP), UDP `5060` nur, wenn SIP-Telefone
-konfiguriert sind. AMI (`5038`) und unverschlüsseltes HTTP (`8088`) lauschen nur auf `127.0.0.1`.
+Ports auf dem Host: TCP `8089` (HTTPS/WSS), UDP `10000-20000` (RTP), UDP `5060` nur, wenn SIP-Telefone oder
+die Anmeldung an einer FRITZ!Box konfiguriert sind. AMI (`5038`) und unverschlüsseltes HTTP (`8088`) lauschen nur auf `127.0.0.1`.
 
 ### Clients
 
@@ -408,10 +446,38 @@ abhebt, übernimmt das Gespräch, die anderen hören auf zu klingeln. Mitglieder
 werden ausgelassen; ist keines angemeldet, endet der Anruf sofort. Eine Gruppennummer darf nicht die Nummer eines
 Teilnehmers sein.
 
-Eine FRITZ!Box (und damit ihre DECT-Telefone) wird als Teilnehmer vom Typ SIP eingebunden: In der FRITZ!Box eine
-Rufnummer „Anderer Anbieter“ anlegen, mit der Nummer als Rufnummer, Benutzername und Authentifizierungsname, der
-Adresse von Asterisk als Registrar und Proxy und dem Transportprotokoll UDP; „Ortsvorwahl für ausgehende Gespräche
-einfügen“ ausschalten. Danach das FRITZ!Fon auf diese Rufnummer reagieren lassen.
+Damit auch die Telefone einer FRITZ!Box klingeln, siehe [FRITZ!Box](#fritzbox-1).
+
+### FRITZ!Box
+
+Im Reiter **FRITZ!Box** meldet sich Asterisk an einer FRITZ!Box als IP-Telefon an. Die FRITZ!Box lässt es klingeln
+wie ihre eigenen Telefone - für eine Klingeltaste, den Rundruf `**9` oder einen Anruf auf seine interne Nummer - und
+der Anruf klingelt bei dem Teilnehmer oder der Gruppe, die unter „Anrufe der FRITZ!Box klingeln bei“ gewählt ist,
+z.B. der Gruppe der Wand-Tablets. Wer zuerst abhebt, übernimmt das Gespräch, ein DECT-Telefon oder ein Tablet; die
+anderen hören auf zu klingeln. Die Telefone zeigen Nummer und Namen, die die FRITZ!Box mitschickt, z.B. den Namen
+der Klingeltaste. Die Telefonie der FRITZ!Box bleibt, wie sie ist: ihre eigenen Telefone klingeln weiter, auch wenn
+ioBroker ausfällt.
+
+1. In der FRITZ!Box: Telefonie > Telefoniegeräte > Neues Gerät einrichten > Telefon > LAN/WLAN (IP-Telefon).
+   Benutzername und Kennwort festlegen, so lang, wie die FRITZ!Box es verlangt.
+2. Das neue IP-Telefon bei den Klingeltasten der Türsprechanlage als Rufziel eintragen. Der Rundruf `**9` erreicht
+   es ohnehin.
+3. Im Reiter **FRITZ!Box** die Adresse der FRITZ!Box (z.B. `192.168.178.1`), Benutzername und Kennwort eintragen
+   und den Teilnehmer oder die Gruppe wählen, die klingeln soll.
+4. `fritzbox.registered` wird `true`, und die FRITZ!Box zeigt das IP-Telefon als angemeldet.
+
+Mit „Telefone dürfen die internen Nummern der FRITZ!Box wählen“ (Standard) erreichen die Teilnehmer `**610` (ein
+DECT-Telefon), `**9` (alle Telefone der FRITZ!Box) und ihre anderen internen Nummern.
+
+Zum Öffnen der Tür vom Tablet schickt der Aktions-Button des Widgets seine DTMF-Töne über die FRITZ!Box an die
+Türsprechanlage - ob die FRITZ!Box sie weiterreicht, bitte ausprobieren. Sonst den Button einen Datenpunkt setzen
+lassen und die Tür per Skript öffnen (z.B. über die HTTP-Schnittstelle der Türsprechanlage).
+
+Der umgekehrte Weg geht auch, sogar gleichzeitig: Die FRITZ!Box wird als Teilnehmer vom Typ SIP eingebunden. In der
+FRITZ!Box eine Rufnummer „Anderer Anbieter“ anlegen, mit der Nummer als Rufnummer, Benutzername und
+Authentifizierungsname, der Adresse von Asterisk als Registrar und Proxy und dem Transportprotokoll UDP;
+„Ortsvorwahl für ausgehende Gespräche einfügen“ ausschalten. Danach das FRITZ!Fon auf diese Rufnummer reagieren
+lassen. Für die FRITZ!Box sind das externe Anrufe auf dieser Rufnummer.
 
 ### vis-2-Widget „Telefon“
 
@@ -555,6 +621,9 @@ SIP-Nachricht mit auf - nur zur Fehlersuche.
   akzeptiert, oder die Adresse steht nicht im Zertifikat.
 - **Verbindung steht, aber kein Ton**: UDP `10000-20000` wird von einer Firewall blockiert, oder das Netz der
   Clients steht unter „Von ICE ausgeschlossene Netze“.
+- **`fritzbox.status` ist `Rejected`**: Benutzername oder Kennwort stimmen nicht mit dem IP-Telefon in der
+  FRITZ!Box überein. `Unregistered`: Die FRITZ!Box ist unter der Adresse nicht erreichbar, oder UDP `5060` des
+  Hosts ist von einem anderen Programm belegt.
 - **Kamera: „empty answer without a picture“** bei einer go2rtc-Adresse (`:1984/api/frame.jpeg?src=...`, auch das
   go2rtc von Frigate): go2rtc konnte den Stream der Kamera nicht starten, der Grund steht im Log von go2rtc. Für
   jedes Bild öffnet go2rtc eine neue Verbindung zur Kamera; eine Kamera, die nur wenige erlaubt (Frigate oder ein
@@ -567,6 +636,10 @@ SIP-Nachricht mit auf - nur zur Fehlersuche.
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+- (@GermanBluefox) Added the registration at a FRITZ!Box as IP phone (tab FRITZ!Box): its door bells and phones ring at a subscriber or group of the adapter, and the subscribers can dial its internal numbers (`**610`, `**9`). States `fritzbox.registered` and `fritzbox.status`; `getCalls` shows the number and name the FRITZ!Box sends, and `answer` works for its calls, too. `pjsip.conf` is now written with mode `0600`
+- (@GermanBluefox) The container uses `ubuntu:26.04` with Asterisk 22 (before: `ubuntu:24.04`, Asterisk 20): after the update the container is created again and installs Asterisk once more, which takes a few minutes
+- (@GermanBluefox) Updated the packages
 ### 0.5.0 (2026-11-23)
 - (@GermanBluefox) Added the standard commands of the shared catalog: phone.call, phone.hangup, phone.getCalls; `call` takes names, finds `from` by itself where it can (`room`), refuses `text` (cannot be spoken), and errors carry `reason` and `candidates`
 

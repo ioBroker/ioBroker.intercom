@@ -12,7 +12,15 @@ exports.callErrorAnswer = callErrorAnswer;
 const configGenerator_1 = require("./configGenerator");
 const DEVICE = /^PJSIP\/([0-9]{2,6})-/i;
 const LOCAL = /^Local\/([0-9]{2,6})@/i;
+const FRITZBOX_LINE = new RegExp(`^PJSIP/${configGenerator_1.FRITZBOX}-`, 'i');
 const NUMBER = /^[0-9]{2,6}$/;
+/** An internal number of the FRITZ!Box, dialed by a subscriber: `**610` */
+const FRITZBOX_NUMBER = /^\*\*[0-9]{1,6}$/;
+/** Caller ID of the FRITZ!Box: Asterisk writes `<unknown>` if there is none */
+function callerId(value) {
+    const text = String(value ?? '').trim();
+    return text === '<unknown>' ? '' : text;
+}
 /** Duration of a channel: `HH:MM:SS` (Asterisk 20) or seconds */
 function parseDuration(value) {
     const text = String(value ?? '').trim();
@@ -63,6 +71,7 @@ function listCalls(channels, names) {
         const ringing = unique(devices.filter(c => c !== root && !isUp(c)).map(extensionOf));
         const connected = unique(devices.filter(isUp).map(extensionOf));
         let from = '';
+        let fromName = '';
         let to = '';
         let callerChannel = '';
         const local = root && LOCAL.exec(root.Channel);
@@ -75,6 +84,14 @@ function listCalls(channels, names) {
             from = extensionOf(root);
             callerChannel = root.Channel;
             // in another context Asterisk took the call itself (`answer`)
+            const exten = String(root.Exten || '');
+            to = root.Context === configGenerator_1.CONTEXT && (NUMBER.test(exten) || FRITZBOX_NUMBER.test(exten)) ? exten : '';
+        }
+        else if (root && FRITZBOX_LINE.test(root.Channel)) {
+            // a call of the FRITZ!Box to its IP phone: the caller is one of its phones or door intercoms
+            from = callerId(root.CallerIDNum);
+            fromName = callerId(root.CallerIDName);
+            callerChannel = root.Channel;
             to = root.Context === configGenerator_1.CONTEXT && NUMBER.test(String(root.Exten || '')) ? root.Exten : '';
         }
         else {
@@ -86,7 +103,7 @@ function listCalls(channels, names) {
         calls.push({
             id,
             from,
-            fromName: names[from] || '',
+            fromName: names[from] || fromName,
             to,
             toName: names[to] || '',
             state: ringing.length || !connected.length ? 'ringing' : 'talking',

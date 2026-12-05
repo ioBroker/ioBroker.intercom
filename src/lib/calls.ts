@@ -3,15 +3,25 @@
  * `transfer` and `hangup` (scripts, AI agents).
  *
  * All channels of one call share the `Linkedid`, the `Uniqueid` of the channel that started it. That one is the
- * caller: a device of a subscriber (`PJSIP/<ext>-...`), or `Local/<ext>@iobroker-...;1` of a call started with the
- * message `call`. Every device that `Dial` rings is a channel of its own (application `AppDial`).
+ * caller: a device of a subscriber (`PJSIP/<ext>-...`), the FRITZ!Box (`PJSIP/fritzbox-...`, Asterisk is an IP phone
+ * there) or `Local/<ext>@iobroker-...;1` of a call started with the message `call`. Every device that `Dial` rings is
+ * a channel of its own (application `AppDial`).
  */
 import type { AmiMessage } from './ami';
-import { CONTEXT } from './configGenerator';
+import { CONTEXT, FRITZBOX } from './configGenerator';
 
 const DEVICE = /^PJSIP\/([0-9]{2,6})-/i;
 const LOCAL = /^Local\/([0-9]{2,6})@/i;
+const FRITZBOX_LINE = new RegExp(`^PJSIP/${FRITZBOX}-`, 'i');
 const NUMBER = /^[0-9]{2,6}$/;
+/** An internal number of the FRITZ!Box, dialed by a subscriber: `**610` */
+const FRITZBOX_NUMBER = /^\*\*[0-9]{1,6}$/;
+
+/** Caller ID of the FRITZ!Box: Asterisk writes `<unknown>` if there is none */
+function callerId(value: string | undefined): string {
+    const text = String(value ?? '').trim();
+    return text === '<unknown>' ? '' : text;
+}
 
 /** A call as `getCalls` answers it */
 export interface CallInfo {
@@ -95,6 +105,7 @@ export function listCalls(channels: AmiMessage[], names: Record<string, string>)
         const connected = unique(devices.filter(isUp).map(extensionOf));
 
         let from = '';
+        let fromName = '';
         let to = '';
         let callerChannel = '';
         const local = root && LOCAL.exec(root.Channel);
@@ -106,6 +117,13 @@ export function listCalls(channels: AmiMessage[], names: Record<string, string>)
             from = extensionOf(root);
             callerChannel = root.Channel;
             // in another context Asterisk took the call itself (`answer`)
+            const exten = String(root.Exten || '');
+            to = root.Context === CONTEXT && (NUMBER.test(exten) || FRITZBOX_NUMBER.test(exten)) ? exten : '';
+        } else if (root && FRITZBOX_LINE.test(root.Channel)) {
+            // a call of the FRITZ!Box to its IP phone: the caller is one of its phones or door intercoms
+            from = callerId(root.CallerIDNum);
+            fromName = callerId(root.CallerIDName);
+            callerChannel = root.Channel;
             to = root.Context === CONTEXT && NUMBER.test(String(root.Exten || '')) ? root.Exten : '';
         } else {
             from = connected[0] || ringing[0] || '';
@@ -117,7 +135,7 @@ export function listCalls(channels: AmiMessage[], names: Record<string, string>)
         calls.push({
             id,
             from,
-            fromName: names[from] || '',
+            fromName: names[from] || fromName,
             to,
             toName: names[to] || '',
             state: ringing.length || !connected.length ? 'ringing' : 'talking',

@@ -168,6 +168,42 @@ const STATUS_WORDS: Record<'en' | 'de', Record<'connected' | 'disconnected' | 'u
     },
 };
 
+const FRITZBOX_WORDS = {
+    en: {
+        inactive: 'not active (or not saved yet)',
+        registered: 'registered',
+        rejected: 'rejected: check the user name and the password of the IP phone',
+        unregistered: 'not registered',
+    },
+    de: {
+        inactive: 'nicht aktiv (oder noch nicht gespeichert)',
+        registered: 'angemeldet',
+        rejected: 'abgelehnt: Benutzername und Kennwort des IP-Telefons prüfen',
+        unregistered: 'nicht angemeldet',
+    },
+};
+
+/**
+ * The registration at the FRITZ!Box as one line for the settings
+ *
+ * @param status `Status` of Asterisk (Registered, Unregistered, Rejected), null if the registration is not active
+ * @param language of the system
+ */
+export function describeFritzbox(status: string | null, language: string): StatusText {
+    const words = FRITZBOX_WORDS[language === 'de' ? 'de' : 'en'];
+    if (status === null) {
+        return { text: words.inactive, style: { color: 'grey' }, icon: 'no-connection' };
+    }
+    if (status === 'Registered') {
+        return { text: words.registered, style: { color: '#2e7d32' }, icon: 'connection' };
+    }
+    return {
+        text: status === 'Rejected' ? words.rejected : words.unregistered,
+        style: { color: '#d32f2f' },
+        icon: 'no-connection',
+    };
+}
+
 /**
  * The status of a subscriber as one line: "connected (2) · ringing · DoorBird D2101V"
  *

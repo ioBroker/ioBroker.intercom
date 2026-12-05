@@ -75,6 +75,21 @@ function toNumber(value, def) {
     const n = parseInt(String(value ?? ''), 10);
     return Number.isFinite(n) && n > 0 ? n : def;
 }
+/**
+ * Options of a select in the admin from rows `[extension, name]` of the form: valid numbers only, each once
+ *
+ * @param rows `[extension, name]` of subscribers and groups
+ */
+function numberOptions(rows) {
+    const options = [];
+    for (const row of rows) {
+        const [extension, name] = Array.isArray(row) ? row.map(v => (typeof v === 'string' ? v.trim() : '')) : [];
+        if (extension && (0, configGenerator_1.isValidExtension)(extension) && !options.some(o => o.value === extension)) {
+            options.push({ value: extension, label: name ? `${extension} – ${name}` : extension });
+        }
+    }
+    return options;
+}
 /** A text field of a message; an extension may come as a number, too */
 function textOf(value) {
     return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
@@ -94,6 +109,10 @@ class IntercomAdapter extends utils.Adapter {
     cameraPoller = null;
     /** Device state of every subscriber, to know whether a call is going on */
     deviceStates = new Map();
+    /** The registration at the FRITZ!Box, if active */
+    fritzbox = null;
+    /** `Status` of the registration at the FRITZ!Box: Registered, Unregistered, Rejected; '' if unknown */
+    fritzboxStatus = '';
     constructor(options = {}) {
         super({
             ...options,
@@ -126,6 +145,7 @@ class IntercomAdapter extends utils.Adapter {
         }
         const result = await this.writeConfiguration(certificate);
         await this.syncObjects(result?.subscribers || []);
+        await this.syncFritzboxObjects();
         this.warnDefaultPasswords();
         this.startLogTail();
         await this.startCameras();
@@ -265,6 +285,13 @@ class IntercomAdapter extends utils.Adapter {
                 ringTime: toNumber(g?.ringTime, 30),
                 enabled: !!g?.enabled,
             })),
+            fritzbox: {
+                enabled: !!this.config.fritzboxEnabled,
+                host: this.config.fritzboxHost || '',
+                user: this.config.fritzboxUser || '',
+                target: String(this.config.fritzboxTarget ?? '').trim(),
+                dial: this.config.fritzboxDial !== false,
+            },
         };
     }
     /** The subscribers of a new installation have well-known passwords */
@@ -311,6 +338,8 @@ class IntercomAdapter extends utils.Adapter {
             result = (0, configGenerator_1.generateConfig)(this.getGeneratorConfig(), {
                 amiSecret: this.config.amiSecret,
                 passwords: this.getPasswords(),
+                // encryptedNative: decrypted by js-controller
+                fritzboxPassword: this.config.fritzboxPassword || '',
                 certPublic: certificate?.cert || '',
                 certPrivate: certificate?.key || '',
             }, { phone: await this.readPhoneBundle() });
@@ -321,6 +350,7 @@ class IntercomAdapter extends utils.Adapter {
         }
         result.warnings.forEach(w => this.log.warn(w));
         this.ringGroups = result.groups;
+        this.fritzbox = result.fritzbox;
         if (!certificate) {
             this.log.warn('No certificate available: WSS (WebRTC) will not work');
         }
@@ -424,6 +454,90 @@ class IntercomAdapter extends utils.Adapter {
             await this.setStateChangedAsync(`subscribers.${sub.extension}.state`, 'unavailable', true);
         }
     }
+    /** The states of the registration at the FRITZ!Box: only while it is active */
+    async syncFritzboxObjects() {
+        if (!this.fritzbox) {
+            this.fritzboxStatus = '';
+            if (await this.getObjectAsync(configGenerator_1.FRITZBOX)) {
+                this.log.info('Deleting the objects of the registration at the FRITZ!Box');
+                await this.delObjectAsync(configGenerator_1.FRITZBOX, { recursive: true });
+            }
+            return;
+        }
+        await this.extendObjectAsync(configGenerator_1.FRITZBOX, {
+            type: 'channel',
+            common: { name: 'FRITZ!Box' },
+            native: {},
+        });
+        await this.setObjectNotExistsAsync(`${configGenerator_1.FRITZBOX}.registered`, {
+            type: 'state',
+            common: {
+                name: 'Registered at the FRITZ!Box',
+                type: 'boolean',
+                role: 'indicator.reachable',
+                read: true,
+                write: false,
+                def: false,
+            },
+            native: {},
+        });
+        await this.setObjectNotExistsAsync(`${configGenerator_1.FRITZBOX}.status`, {
+            type: 'state',
+            common: {
+                name: 'Registration status',
+                desc: 'Registered, Unregistered or Rejected (wrong user name or password)',
+                type: 'string',
+                role: 'text',
+                read: true,
+                write: false,
+                def: '',
+            },
+            native: {},
+        });
+        if (!this.ami?.connected) {
+            // not known yet: refreshStatus fills it after the connection to Asterisk
+            this.fritzboxStatus = '';
+            await this.setStateChangedAsync(`${configGenerator_1.FRITZBOX}.registered`, false, true);
+            await this.setStateChangedAsync(`${configGenerator_1.FRITZBOX}.status`, '', true);
+        }
+    }
+    /**
+     * Status of the registration at the FRITZ!Box: into the states, and into the log when it changes
+     *
+     * @param status `Status` of Asterisk, '' if unknown (no connection to Asterisk)
+     */
+    async setFritzboxStatus(status) {
+        if (!this.fritzbox) {
+            return;
+        }
+        const previous = this.fritzboxStatus;
+        this.fritzboxStatus = status;
+        if (status !== previous) {
+            const who = `${this.fritzbox.user}@${this.fritzbox.host}`;
+            if (status === 'Registered') {
+                this.log.info(`Registered at the FRITZ!Box as IP phone ${who}`);
+            }
+            else if (status === 'Rejected') {
+                this.log.warn(`The FRITZ!Box rejected the registration of ${who}: check the user name and the password of the IP ` +
+                    'phone in the FRITZ!Box (Telephony > Telephony Devices) and in the settings of the adapter');
+            }
+            else if (previous === 'Registered' && status) {
+                // '' = no connection to Asterisk, which is logged by itself
+                this.log.warn(`Registration at the FRITZ!Box lost (${status})`);
+            }
+        }
+        await this.setStateChangedAsync(`${configGenerator_1.FRITZBOX}.registered`, status === 'Registered', true);
+        await this.setStateChangedAsync(`${configGenerator_1.FRITZBOX}.status`, status, true);
+    }
+    /** Ask Asterisk for the registration at the FRITZ!Box */
+    async refreshFritzboxStatus() {
+        if (!this.fritzbox || !this.ami?.connected) {
+            return;
+        }
+        const { events } = await this.ami.action({ Action: 'PJSIPShowRegistrationsOutbound' });
+        const detail = events.find(e => e.Event === 'OutboundRegistrationDetail' && e.ObjectName === configGenerator_1.FRITZBOX);
+        await this.setFritzboxStatus(detail?.Status || 'Unregistered');
+    }
     startAmi() {
         this.ami = new ami_1.AmiClient({
             host: this.config.amiHost || '127.0.0.1',
@@ -469,6 +583,7 @@ class IntercomAdapter extends utils.Adapter {
         this.contacts.clear();
         await this.setStateAsync('info.connection', false, true);
         await this.setSubscribersOffline();
+        await this.setFritzboxStatus('');
     }
     /**
      * Execute the reload commands. Concurrent calls are serialized.
@@ -515,6 +630,12 @@ class IntercomAdapter extends utils.Adapter {
         catch (e) {
             this.log.debug(`Cannot read the status of the subscribers: ${e.message}`);
         }
+        try {
+            await this.refreshFritzboxStatus();
+        }
+        catch (e) {
+            this.log.debug(`Cannot read the registration at the FRITZ!Box: ${e.message}`);
+        }
     }
     async updateRegistration(extension) {
         if (!this.subscribers.some(s => s.extension === extension)) {
@@ -546,6 +667,15 @@ class IntercomAdapter extends utils.Adapter {
                 }
                 case 'DeviceStateChange':
                     await this.updateDeviceState(ev);
+                    break;
+                case 'Registry':
+                    // a registration of Asterisk somewhere else changed: Username is its client URI
+                    if (this.fritzbox &&
+                        ev.ChannelType === 'PJSIP' &&
+                        (ev.Username === `sip:${this.fritzbox.user}@${this.fritzbox.host}` ||
+                            ev.Domain === `sip:${this.fritzbox.host}`)) {
+                        await this.setFritzboxStatus(ev.Status || 'Unregistered');
+                    }
                     break;
                 case 'FullyBooted':
                     this.log.debug('Asterisk is fully booted');
@@ -637,23 +767,25 @@ class IntercomAdapter extends utils.Adapter {
                 reply((0, subscriberStatus_1.describeSubscriber)(known ? this.contacts.summary(extension) : null, this.deviceStates.get(extension), config?.common?.language || 'en'));
                 break;
             }
-            case 'getSubscriberOptions': {
-                // the members of a group in the admin: the subscribers of the form, also the ones not saved yet
-                const rows = Array.isArray(message.subscribers)
-                    ? message.subscribers
-                    : (this.config.subscribers || []).filter(s => s?.enabled).map(s => [s.extension, s.name]);
-                const options = [];
-                for (const row of rows) {
-                    const [extension, name] = Array.isArray(row)
-                        ? row.map(v => (typeof v === 'string' ? v.trim() : ''))
-                        : [];
-                    if (extension && (0, configGenerator_1.isValidExtension)(extension) && !options.some(o => o.value === extension)) {
-                        options.push({ value: extension, label: name ? `${extension} – ${name}` : extension });
-                    }
-                }
-                reply(options);
+            case 'getFritzboxStatus': {
+                // a line in the tab FRITZ!Box of the admin
+                const config = await this.getForeignObjectAsync('system.config');
+                reply((0, subscriberStatus_1.describeFritzbox)(this.fritzbox ? this.fritzboxStatus : null, config?.common?.language || 'en'));
                 break;
             }
+            case 'getTargetOptions':
+                // what the calls of the FRITZ!Box may ring at: the subscribers and groups of the form, also not saved
+                reply(numberOptions([
+                    ...(Array.isArray(message.subscribers) ? message.subscribers : []),
+                    ...(Array.isArray(message.groups) ? message.groups : []),
+                ]));
+                break;
+            case 'getSubscriberOptions':
+                // the members of a group in the admin: the subscribers of the form, also the ones not saved yet
+                reply(numberOptions(Array.isArray(message.subscribers)
+                    ? message.subscribers
+                    : (this.config.subscribers || []).filter(s => s?.enabled).map(s => [s.extension, s.name])));
+                break;
             case 'decline': {
                 // "Decline" in one browser: the other devices of the subscriber stop ringing, too
                 const extension = textOf(message.extension);
@@ -673,6 +805,7 @@ class IntercomAdapter extends utils.Adapter {
                 try {
                     const result = await this.writeConfiguration(await this.getActiveCertificate());
                     await this.syncObjects(result?.subscribers || this.subscribers);
+                    await this.syncFritzboxObjects();
                     await this.reloadAsterisk(RELOAD_ALL);
                     await this.refreshStatus();
                     reply({ result: 'ok' });

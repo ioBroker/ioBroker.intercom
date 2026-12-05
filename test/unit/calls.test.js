@@ -127,6 +127,66 @@ describe('Calls', () => {
         );
     });
 
+    it('a call of the FRITZ!Box: its door bell rings the group, the caller is what it sends', () => {
+        const line = 'PJSIP/fritzbox-00000040';
+        const [call] = listCalls(
+            [
+                channel(line, {
+                    ChannelState: '4',
+                    ChannelStateDesc: 'Ring',
+                    CallerIDNum: '**11',
+                    CallerIDName: 'Büro',
+                    // after the Goto of the context iobroker-fritzbox
+                    Exten: '100',
+                    Application: 'Dial',
+                    Uniqueid: '1795.40',
+                    Linkedid: '1795.40',
+                }),
+                channel('PJSIP/101-00000041', {
+                    ChannelState: '5',
+                    ChannelStateDesc: 'Ringing',
+                    Uniqueid: '1795.41',
+                    Linkedid: '1795.40',
+                }),
+            ],
+            NAMES,
+        );
+        assert.deepEqual(callInfo(call), {
+            id: '1795.40',
+            from: '**11',
+            fromName: 'Büro',
+            to: '100',
+            toName: 'Everybody',
+            state: 'ringing',
+            ringing: ['101'],
+            connected: [],
+            seconds: 5,
+        });
+        // answer and transfer take it over
+        assert.equal(call.callerChannel, line);
+
+        const [anonymous] = listCalls(
+            [channel(line, { CallerIDNum: '<unknown>', CallerIDName: '<unknown>', Exten: '100', Uniqueid: '1', Linkedid: '1' })],
+            NAMES,
+        );
+        assert.equal(anonymous.from, '');
+        assert.equal(anonymous.fromName, '');
+    });
+
+    it('a call into the FRITZ!Box: to is its internal number', () => {
+        const [call] = listCalls(
+            [
+                channel('PJSIP/101-00000050', { Exten: '**610', Application: 'Dial', Uniqueid: '1795.50', Linkedid: '1795.50' }),
+                channel('PJSIP/fritzbox-00000051', { Uniqueid: '1795.51', Linkedid: '1795.50' }),
+            ],
+            NAMES,
+        );
+        assert.equal(call.from, '101');
+        assert.equal(call.to, '**610');
+        assert.equal(call.state, 'talking');
+        assert.deepEqual(call.connected, ['101']);
+    });
+
     it('a call started with "call" has no caller to take over', () => {
         const [call] = listCalls(ORIGINATED, NAMES);
         assert.equal(call.from, '101');

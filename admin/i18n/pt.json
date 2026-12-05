@@ -88,5 +88,21 @@
     "Ring time (s)": "Tempo de toque (s)",
     "2 to 6 digits, not the number of a subscriber or of the echo test": "2 a 6 dígitos, não o número de um assinante nem do teste de eco",
     "Select at least one subscriber": "Selecione pelo menos um assinante",
-    "hint_groups": "Um número de grupo faz tocar todos os membros ao mesmo tempo, por ex. os widgets de telefone e uma FRITZ!Box: o intercomunicador liga para o número do grupo. Quem atender primeiro fica com a chamada, os outros telefones param de tocar. Membros que não estão registados no momento são ignorados."
+    "hint_groups": "Um número de grupo faz tocar todos os membros ao mesmo tempo, por ex. os widgets de telefone e uma FRITZ!Box: o intercomunicador liga para o número do grupo. Quem atender primeiro fica com a chamada, os outros telefones param de tocar. Membros que não estão registados no momento são ignorados.",
+    "Register Asterisk as IP phone at the FRITZ!Box": "Registrar o Asterisk como telefone IP na FRITZ!Box",
+    "Address of the FRITZ!Box": "Endereço da FRITZ!Box",
+    "help_fritzbox_host": "Endereço IP ou nome do host, p. ex. 192.168.178.1",
+    "IP address or host name, optionally with :port": "Endereço IP ou nome do host, opcionalmente com :porta",
+    "User name of the IP phone": "Nome de usuário do telefone IP",
+    "help_fritzbox_user": "Conforme inserido na FRITZ!Box para este telefone IP",
+    "Letters, digits, . _ + -": "Letras, dígitos, . _ + -",
+    "Password of the IP phone": "Senha do telefone IP",
+    "Required": "Obrigatório",
+    "Calls of the FRITZ!Box ring at": "As chamadas da FRITZ!Box tocam em",
+    "help_fritzbox_target": "Um assinante ou um grupo, p. ex. o grupo dos tablets",
+    "Select a subscriber or a group": "Selecione um assinante ou um grupo",
+    "Phones may dial the internal numbers of the FRITZ!Box": "Os telefones podem discar os números internos da FRITZ!Box",
+    "help_fritzbox_dial": "p. ex. **610 para um telefone DECT ou **9 para todos os telefones da FRITZ!Box",
+    "Registration": "Registro",
+    "hint_fritzbox": "O Asterisk se registra na FRITZ!Box como telefone IP. A FRITZ!Box o faz tocar como seus outros telefones, p. ex. para um botão de campainha ou a chamada em grupo **9, e a chamada toca aqui em um assinante ou um grupo. A telefonia da FRITZ!Box permanece como está. Na FRITZ!Box: Telephony > Telephony Devices > Configure New Device > Telephone > LAN/WLAN (IP telephone), escolha um nome de usuário e uma senha e adicione o novo telefone IP aos destinos dos botões de campainha."
 }

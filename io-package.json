@@ -255,12 +255,14 @@
   },
   "encryptedNative": [
     "amiSecret",
-    "certPrivate"
+    "certPrivate",
+    "fritzboxPassword"
   ],
   "protectedNative": [
     "amiSecret",
     "certPrivate",
-    "cameras"
+    "cameras",
+    "fritzboxPassword"
   ],
   "native": {
     "configDir": "",
@@ -313,7 +315,13 @@
     "asteriskLogLevel": "errors",
     "sipTrace": false,
     "groups": [],
-    "cameras": []
+    "cameras": [],
+    "fritzboxEnabled": false,
+    "fritzboxHost": "",
+    "fritzboxUser": "",
+    "fritzboxPassword": "",
+    "fritzboxTarget": "",
+    "fritzboxDial": true
   },
   "objects": [],
   "instanceObjects": [

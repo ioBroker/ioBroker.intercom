@@ -205,6 +205,97 @@
                 }
             }
         },
+        "_fritzbox": {
+            "type": "panel",
+            "label": "FRITZ!Box",
+            "items": {
+                "_hintFritzbox": {
+                    "type": "staticText",
+                    "xs": 12,
+                    "text": "hint_fritzbox"
+                },
+                "fritzboxEnabled": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "label": "Register Asterisk as IP phone at the FRITZ!Box"
+                },
+                "fritzboxHost": {
+                    "type": "text",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 4,
+                    "hidden": "!data.fritzboxEnabled",
+                    "label": "Address of the FRITZ!Box",
+                    "placeholder": "192.168.178.1",
+                    "help": "help_fritzbox_host",
+                    "validator": "!data.fritzboxEnabled || /^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?$/.test(data.fritzboxHost || '')",
+                    "validatorErrorText": "IP address or host name, optionally with :port",
+                    "validatorNoSaveOnError": true
+                },
+                "fritzboxUser": {
+                    "type": "text",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 4,
+                    "hidden": "!data.fritzboxEnabled",
+                    "label": "User name of the IP phone",
+                    "help": "help_fritzbox_user",
+                    "validator": "!data.fritzboxEnabled || /^[A-Za-z0-9._+-]{1,64}$/.test(data.fritzboxUser || '')",
+                    "validatorErrorText": "Letters, digits, . _ + -",
+                    "validatorNoSaveOnError": true
+                },
+                "fritzboxPassword": {
+                    "type": "password",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 4,
+                    "hidden": "!data.fritzboxEnabled",
+                    "label": "Password of the IP phone",
+                    "visible": true,
+                    "validator": "!data.fritzboxEnabled || !!data.fritzboxPassword",
+                    "validatorErrorText": "Required",
+                    "validatorNoSaveOnError": true
+                },
+                "fritzboxTarget": {
+                    "type": "selectSendTo",
+                    "newLine": true,
+                    "xs": 12,
+                    "md": 6,
+                    "hidden": "!data.fritzboxEnabled",
+                    "label": "Calls of the FRITZ!Box ring at",
+                    "help": "help_fritzbox_target",
+                    "noTranslation": true,
+                    "command": "getTargetOptions",
+                    "jsonData": "{\"subscribers\": ${JSON.stringify((data.subscribers || []).filter(s => s && s.enabled && s.extension).map(s => [s.extension, s.name || '']))}, \"groups\": ${JSON.stringify((data.groups || []).filter(g => g && g.enabled && g.extension).map(g => [g.extension, g.name || '']))}}",
+                    "alsoDependsOn": [
+                        "subscribers",
+                        "groups"
+                    ],
+                    "validator": "!data.fritzboxEnabled || !!data.fritzboxTarget",
+                    "validatorErrorText": "Select a subscriber or a group",
+                    "validatorNoSaveOnError": true
+                },
+                "fritzboxDial": {
+                    "type": "checkbox",
+                    "xs": 12,
+                    "md": 6,
+                    "hidden": "!data.fritzboxEnabled",
+                    "label": "Phones may dial the internal numbers of the FRITZ!Box",
+                    "help": "help_fritzbox_dial"
+                },
+                "_fritzboxStatus": {
+                    "type": "textSendTo",
+                    "newLine": true,
+                    "xs": 12,
+                    "hidden": "!data.fritzboxEnabled",
+                    "label": "Registration",
+                    "container": "text",
+                    "command": "getFritzboxStatus"
+                }
+            }
+        },
         "_cameras": {
             "type": "panel",
             "label": "Cameras",

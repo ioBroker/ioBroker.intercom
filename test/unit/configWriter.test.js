@@ -39,8 +39,14 @@ describe('writeConfigFiles', () => {
         if (process.platform === 'win32') {
             this.skip();
         }
-        await writeConfigFiles(dir, { 'manager.conf': 'secret', 'keys/asterisk.key': 'key', 'http.conf': 'x' });
+        await writeConfigFiles(dir, {
+            'manager.conf': 'secret',
+            'pjsip.conf': 'password of the FRITZ!Box',
+            'keys/asterisk.key': 'key',
+            'http.conf': 'x',
+        });
         assert.equal(statSync(join(dir, 'manager.conf')).mode & 0o777, 0o600);
+        assert.equal(statSync(join(dir, 'pjsip.conf')).mode & 0o777, 0o600);
         assert.equal(statSync(join(dir, 'keys/asterisk.key')).mode & 0o777, 0o600);
         assert.equal(statSync(join(dir, 'http.conf')).mode & 0o777, 0o644);
     });

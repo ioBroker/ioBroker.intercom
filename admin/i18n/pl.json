@@ -88,5 +88,21 @@
     "Ring time (s)": "Czas dzwonienia (s)",
     "2 to 6 digits, not the number of a subscriber or of the echo test": "Od 2 do 6 cyfr, nie numer abonenta ani testu echa",
     "Select at least one subscriber": "Wybierz co najmniej jednego abonenta",
-    "hint_groups": "Numer grupy uruchamia dzwonienie u wszystkich jej członków jednocześnie, np. widżetów telefonu i FRITZ!Box: domofon dzwoni na numer grupy. Kto odbierze pierwszy, przejmuje rozmowę, pozostałe telefony przestają dzwonić. Członkowie, którzy nie są w danej chwili zarejestrowani, są pomijani."
+    "hint_groups": "Numer grupy uruchamia dzwonienie u wszystkich jej członków jednocześnie, np. widżetów telefonu i FRITZ!Box: domofon dzwoni na numer grupy. Kto odbierze pierwszy, przejmuje rozmowę, pozostałe telefony przestają dzwonić. Członkowie, którzy nie są w danej chwili zarejestrowani, są pomijani.",
+    "Register Asterisk as IP phone at the FRITZ!Box": "Zarejestruj Asterisk jako telefon IP w FRITZ!Box",
+    "Address of the FRITZ!Box": "Adres FRITZ!Box",
+    "help_fritzbox_host": "Adres IP lub nazwa hosta, np. 192.168.178.1",
+    "IP address or host name, optionally with :port": "Adres IP lub nazwa hosta, opcjonalnie z :port",
+    "User name of the IP phone": "Nazwa użytkownika telefonu IP",
+    "help_fritzbox_user": "Tak jak wpisano w FRITZ!Box dla tego telefonu IP",
+    "Letters, digits, . _ + -": "Litery, cyfry, . _ + -",
+    "Password of the IP phone": "Hasło telefonu IP",
+    "Required": "Wymagane",
+    "Calls of the FRITZ!Box ring at": "Połączenia z FRITZ!Box dzwonią u",
+    "help_fritzbox_target": "Abonent lub grupa, np. grupa tabletów",
+    "Select a subscriber or a group": "Wybierz abonenta lub grupę",
+    "Phones may dial the internal numbers of the FRITZ!Box": "Telefony mogą wybierać numery wewnętrzne FRITZ!Box",
+    "help_fritzbox_dial": "np. **610 dla telefonu DECT lub **9 dla wszystkich telefonów FRITZ!Box",
+    "Registration": "Rejestracja",
+    "hint_fritzbox": "Asterisk rejestruje się w FRITZ!Box jako telefon IP. FRITZ!Box dzwoni na niego jak na swoje inne telefony, np. po naciśnięciu przycisku dzwonka lub przy połączeniu grupowym **9, a połączenie dzwoni tutaj u abonenta lub w grupie. Telefonia FRITZ!Box pozostaje bez zmian. W FRITZ!Box: Telephony > Telephony Devices > Configure New Device > Telephone > LAN/WLAN (IP telephone), ustaw nazwę użytkownika i hasło, a następnie dodaj nowy telefon IP do celów przycisków dzwonka."
 }

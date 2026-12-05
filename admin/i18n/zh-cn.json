@@ -88,5 +88,21 @@
     "Ring time (s)": "振铃时间（秒）",
     "2 to 6 digits, not the number of a subscriber or of the echo test": "2 到 6 位数字，不能是用户或回声测试的号码",
     "Select at least one subscriber": "请至少选择一个用户",
-    "hint_groups": "群组号码会同时呼叫所有成员，例如电话小部件和 FRITZ!Box：让门禁对讲机呼叫群组号码。最先接听的人接通电话，其他电话停止振铃。当前未注册的成员会被跳过。"
+    "hint_groups": "群组号码会同时呼叫所有成员，例如电话小部件和 FRITZ!Box：让门禁对讲机呼叫群组号码。最先接听的人接通电话，其他电话停止振铃。当前未注册的成员会被跳过。",
+    "Register Asterisk as IP phone at the FRITZ!Box": "将 Asterisk 作为 IP 电话注册到 FRITZ!Box",
+    "Address of the FRITZ!Box": "FRITZ!Box 的地址",
+    "help_fritzbox_host": "IP 地址或主机名，例如 192.168.178.1",
+    "IP address or host name, optionally with :port": "IP 地址或主机名，可附加 :端口",
+    "User name of the IP phone": "IP 电话的用户名",
+    "help_fritzbox_user": "与 FRITZ!Box 中为此 IP 电话填写的一致",
+    "Letters, digits, . _ + -": "字母、数字、. _ + -",
+    "Password of the IP phone": "IP 电话的密码",
+    "Required": "必填",
+    "Calls of the FRITZ!Box ring at": "FRITZ!Box 的来电振铃于",
+    "help_fritzbox_target": "一个用户或一个群组，例如平板电脑的群组",
+    "Select a subscriber or a group": "请选择一个用户或一个群组",
+    "Phones may dial the internal numbers of the FRITZ!Box": "电话可以拨打 FRITZ!Box 的内部号码",
+    "help_fritzbox_dial": "例如 **610 拨打一部 DECT 电话，**9 拨打 FRITZ!Box 的所有电话",
+    "Registration": "注册",
+    "hint_fritzbox": "Asterisk 作为 IP 电话注册到 FRITZ!Box。FRITZ!Box 会像呼叫其他电话一样呼叫它，例如按下门铃按钮或群呼 **9 时，来电会在这里的某个用户或群组上振铃。FRITZ!Box 的电话设置保持不变。在 FRITZ!Box 中：Telephony > Telephony Devices > Configure New Device > Telephone > LAN/WLAN (IP telephone)，设置用户名和密码，然后将新的 IP 电话添加为门铃按钮的呼叫目标。"
 }

@@ -88,5 +88,21 @@
     "Ring time (s)": "Beltijd (s)",
     "2 to 6 digits, not the number of a subscriber or of the echo test": "2 tot 6 cijfers, niet het nummer van een abonnee of van de echotest",
     "Select at least one subscriber": "Selecteer minstens één abonnee",
-    "hint_groups": "Een groepsnummer laat alle leden tegelijk rinkelen, bijv. de telefoonwidgets en een FRITZ!Box: de deurintercom belt het nummer van de groep. Wie het eerst opneemt, krijgt het gesprek, de andere telefoons stoppen met rinkelen. Leden die op dat moment niet zijn aangemeld, worden overgeslagen."
+    "hint_groups": "Een groepsnummer laat alle leden tegelijk rinkelen, bijv. de telefoonwidgets en een FRITZ!Box: de deurintercom belt het nummer van de groep. Wie het eerst opneemt, krijgt het gesprek, de andere telefoons stoppen met rinkelen. Leden die op dat moment niet zijn aangemeld, worden overgeslagen.",
+    "Register Asterisk as IP phone at the FRITZ!Box": "Asterisk als IP-telefoon aanmelden bij de FRITZ!Box",
+    "Address of the FRITZ!Box": "Adres van de FRITZ!Box",
+    "help_fritzbox_host": "IP-adres of hostnaam, bijv. 192.168.178.1",
+    "IP address or host name, optionally with :port": "IP-adres of hostnaam, optioneel met :poort",
+    "User name of the IP phone": "Gebruikersnaam van de IP-telefoon",
+    "help_fritzbox_user": "Zoals ingevoerd in de FRITZ!Box voor deze IP-telefoon",
+    "Letters, digits, . _ + -": "Letters, cijfers, . _ + -",
+    "Password of the IP phone": "Wachtwoord van de IP-telefoon",
+    "Required": "Verplicht",
+    "Calls of the FRITZ!Box ring at": "Oproepen van de FRITZ!Box gaan over bij",
+    "help_fritzbox_target": "Een deelnemer of een groep, bijv. de groep van de tablets",
+    "Select a subscriber or a group": "Selecteer een deelnemer of een groep",
+    "Phones may dial the internal numbers of the FRITZ!Box": "Telefoons mogen de interne nummers van de FRITZ!Box kiezen",
+    "help_fritzbox_dial": "bijv. **610 voor een DECT-telefoon of **9 voor alle telefoons van de FRITZ!Box",
+    "Registration": "Aanmelding",
+    "hint_fritzbox": "Asterisk meldt zich bij de FRITZ!Box aan als IP-telefoon. De FRITZ!Box laat hem rinkelen zoals zijn andere telefoons, bijv. voor een beldrukknop of de groepsoproep **9, en de oproep gaat hier over bij een deelnemer of een groep. De telefonie van de FRITZ!Box blijft zoals ze is. In de FRITZ!Box: Telephony > Telephony Devices > Configure New Device > Telephone > LAN/WLAN (IP telephone), kies een gebruikersnaam en een wachtwoord en voeg de nieuwe IP-telefoon toe aan de bestemmingen van de beldrukknoppen."
 }

@@ -88,5 +88,21 @@
     "Ring time (s)": "Klingeldauer (s)",
     "2 to 6 digits, not the number of a subscriber or of the echo test": "2 bis 6 Ziffern, nicht die Nummer eines Teilnehmers oder des Echotests",
     "Select at least one subscriber": "Mindestens einen Teilnehmer auswählen",
-    "hint_groups": "Eine Gruppennummer lässt alle ihre Mitglieder gleichzeitig klingeln, z.B. die Telefon-Widgets und eine FRITZ!Box: Die Türsprechanlage ruft dazu die Nummer der Gruppe an. Wer zuerst abhebt, übernimmt das Gespräch, die anderen Telefone hören auf zu klingeln. Mitglieder, die gerade nicht angemeldet sind, werden ausgelassen."
+    "hint_groups": "Eine Gruppennummer lässt alle ihre Mitglieder gleichzeitig klingeln, z.B. die Telefon-Widgets und eine FRITZ!Box: Die Türsprechanlage ruft dazu die Nummer der Gruppe an. Wer zuerst abhebt, übernimmt das Gespräch, die anderen Telefone hören auf zu klingeln. Mitglieder, die gerade nicht angemeldet sind, werden ausgelassen.",
+    "Register Asterisk as IP phone at the FRITZ!Box": "Asterisk als IP-Telefon an der FRITZ!Box anmelden",
+    "Address of the FRITZ!Box": "Adresse der FRITZ!Box",
+    "help_fritzbox_host": "IP-Adresse oder Hostname, z.B. 192.168.178.1",
+    "IP address or host name, optionally with :port": "IP-Adresse oder Hostname, optional mit :Port",
+    "User name of the IP phone": "Benutzername des IP-Telefons",
+    "help_fritzbox_user": "Wie in der FRITZ!Box für dieses IP-Telefon eingetragen",
+    "Letters, digits, . _ + -": "Buchstaben, Ziffern, . _ + -",
+    "Password of the IP phone": "Kennwort des IP-Telefons",
+    "Required": "Erforderlich",
+    "Calls of the FRITZ!Box ring at": "Anrufe der FRITZ!Box klingeln bei",
+    "help_fritzbox_target": "Ein Teilnehmer oder eine Gruppe, z.B. die Gruppe der Tablets",
+    "Select a subscriber or a group": "Einen Teilnehmer oder eine Gruppe wählen",
+    "Phones may dial the internal numbers of the FRITZ!Box": "Telefone dürfen die internen Nummern der FRITZ!Box wählen",
+    "help_fritzbox_dial": "z.B. **610 für ein DECT-Telefon oder **9 für alle Telefone der FRITZ!Box",
+    "Registration": "Anmeldung",
+    "hint_fritzbox": "Asterisk meldet sich an der FRITZ!Box als IP-Telefon an. Die FRITZ!Box lässt es klingeln wie ihre anderen Telefone, z.B. für eine Klingeltaste oder den Rundruf **9, und der Anruf klingelt hier bei einem Teilnehmer oder einer Gruppe. Die Telefonie der FRITZ!Box bleibt, wie sie ist. In der FRITZ!Box: Telefonie > Telefoniegeräte > Neues Gerät einrichten > Telefon > LAN/WLAN (IP-Telefon), Benutzername und Kennwort festlegen und das neue IP-Telefon bei den Klingeltasten als Rufziel eintragen."
 }

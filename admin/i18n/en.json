@@ -88,5 +88,21 @@
     "Ring time (s)": "Ring time (s)",
     "2 to 6 digits, not the number of a subscriber or of the echo test": "2 to 6 digits, not the number of a subscriber or of the echo test",
     "Select at least one subscriber": "Select at least one subscriber",
-    "hint_groups": "A group number rings all its members at once, e.g. the phone widgets and a FRITZ!Box: let the door intercom call the number of the group. The first one who answers takes the call, the other phones stop ringing. Members that are not registered at the moment are left out."
+    "hint_groups": "A group number rings all its members at once, e.g. the phone widgets and a FRITZ!Box: let the door intercom call the number of the group. The first one who answers takes the call, the other phones stop ringing. Members that are not registered at the moment are left out.",
+    "Register Asterisk as IP phone at the FRITZ!Box": "Register Asterisk as IP phone at the FRITZ!Box",
+    "Address of the FRITZ!Box": "Address of the FRITZ!Box",
+    "help_fritzbox_host": "IP address or host name, e.g. 192.168.178.1",
+    "IP address or host name, optionally with :port": "IP address or host name, optionally with :port",
+    "User name of the IP phone": "User name of the IP phone",
+    "help_fritzbox_user": "As entered in the FRITZ!Box for this IP phone",
+    "Letters, digits, . _ + -": "Letters, digits, . _ + -",
+    "Password of the IP phone": "Password of the IP phone",
+    "Required": "Required",
+    "Calls of the FRITZ!Box ring at": "Calls of the FRITZ!Box ring at",
+    "help_fritzbox_target": "A subscriber or a group, e.g. the group of the tablets",
+    "Select a subscriber or a group": "Select a subscriber or a group",
+    "Phones may dial the internal numbers of the FRITZ!Box": "Phones may dial the internal numbers of the FRITZ!Box",
+    "help_fritzbox_dial": "e.g. **610 for a DECT phone or **9 for all phones of the FRITZ!Box",
+    "Registration": "Registration",
+    "hint_fritzbox": "Asterisk registers at the FRITZ!Box as an IP phone. The FRITZ!Box rings it like its other phones, e.g. for a door bell button or the group call **9, and the call rings here at a subscriber or a group. The telephony of the FRITZ!Box stays as it is. In the FRITZ!Box: Telephony > Telephony Devices > Configure New Device > Telephone > LAN/WLAN (IP telephone), choose a user name and a password, then add the new IP phone to the targets of the door bell buttons."
 }

@@ -37,11 +37,12 @@ const __mfImport = (src) =>
 
 
 (async () => {
-  const __mfHostInit = await __mfImport("./hostInit-DiKvskTn.js");
+  const __mfHostInit = await __mfImport("./hostInit-CSw3EdtK.js");
   await __mfHostInit.__tla;
   const { initHost } = __mfHostInit;
   await initHost();
-  const __mfPendingShares = await __mfImport("./pendingShares-D-FHoXR4.js").catch(() => undefined);
+
+  const __mfPendingShares = await __mfImport("./pendingShares-dKFuBsvk.js").catch(() => undefined);
   if (__mfPendingShares && typeof __mfPendingShares.preloadPendingShares === "function") await __mfPendingShares.preloadPendingShares();
   if (__mfModuleCache.pendingShareLoads) {
     await Promise.all(__mfModuleCache.pendingShareLoads);

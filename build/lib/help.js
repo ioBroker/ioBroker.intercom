@@ -22,6 +22,8 @@ exports.COMMANDS = [
     { command: 'reload', write: true },
     { command: 'getSubscriberStatus', write: false },
     { command: 'getSubscriberOptions', write: false },
+    { command: 'getTargetOptions', write: false },
+    { command: 'getFritzboxStatus', write: false },
     { command: 'generateCert', write: false },
     { command: 'getHostAddresses', write: false },
     { command: 'getIobFingerprint', write: false },
@@ -36,7 +38,9 @@ function getHelp(instance) {
 subscribers are phones in vis, in the devices app or in an app (kind webrtc) and SIP devices such as door intercoms
 (kind sip), each with an extension of 2-6 digits; one subscriber can be on several devices at once, which all ring. A
 group is a number that rings several subscribers. 600 is the echo test (if enabled). There are no external lines:
-only the subscribers and groups of the house can be called.
+only the subscribers and groups of the house can be called. If Asterisk is an IP phone of a FRITZ!Box (state
+fritzbox.registered), the calls of the FRITZ!Box (its door intercoms and phones) ring at one subscriber or group of
+this adapter, and the subscribers may dial its internal numbers (**610, **9 = all its phones).
 
 The agent has no voice in a call: it cannot talk with a caller or listen. It can see the calls, let a phone call
 somebody, take a ringing call over to send tones (e.g. the code that opens the door), hand a call to another phone
@@ -54,7 +58,8 @@ Commands (sendTo ${instance}):
   inuse, unavailable. echoTest = its number, "" if disabled.
 - getCalls: the calls going on: {calls: [{id, from, fromName, to, toName, state, ringing, connected, seconds}]}.
   from = the caller (with call: the phone that rings first), to = the number called (a subscriber, a group or 600;
-  "" after answer). state ringing = devices ring, nobody answered; talking = answered. ringing = the subscribers
+  "" after answer). A call of the FRITZ!Box: from and fromName = the number and name it sends (e.g. "**11" and
+  the name of its door bell button). A call into the FRITZ!Box: to = its internal number (e.g. "**610"). state ringing = devices ring, nobody answered; talking = answered. ringing = the subscribers
   whose devices ring now, connected = the subscribers with an answered line, the caller included. seconds = since
   the call started. Empty list: nothing going on.
 - call {to, from?, room?}: lets the phone "from" call "to". All devices of the subscriber "from" ring (up to 30 s);
@@ -81,13 +86,15 @@ Commands (sendTo ${instance}):
   in the call, e.g. the door intercom or the called group), or with neither if exactly one call goes on (answer:
   one ringing call). Several calls: an error that asks for "call".
 - help: this text and the list of commands with their write flag.
-- reload (writes the configuration again), getSubscriberStatus, getSubscriberOptions, generateCert,
-  getHostAddresses, getIobFingerprint: for the settings, not for agents.
+- reload (writes the configuration again), getSubscriberStatus, getSubscriberOptions, getTargetOptions,
+  getFritzboxStatus, generateCert, getHostAddresses, getIobFingerprint: for the settings, not for agents.
 
 States (${instance}.*):
 - subscribers.<extension>.state (idle, ringing, inuse, unavailable), .registered (a device is connected), .contacts
   (how many), .userAgent (the device, e.g. "DoorBird D2101V" or "JsSIP" for a browser).
 - info.connection: Asterisk is connected; without it no command works.
+- fritzbox.registered, fritzbox.status (Registered, Unregistered, Rejected): the registration at the FRITZ!Box, only
+  if it is enabled.
 - cameras.<name>.image: the picture of a door camera as data URL (JPEG), refreshed fast during a call;
   cameras.<name>.error: why there is no picture.
 

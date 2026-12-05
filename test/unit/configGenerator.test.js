@@ -350,6 +350,137 @@ describe('generateConfig', () => {
         });
     });
 
+    describe('registration at the FRITZ!Box', () => {
+        const tablets = [{ extension: '100', name: 'Tablets', kind: 'webrtc', enabled: true }];
+        const fritzbox = { enabled: true, host: '192.168.178.1', user: 'iobrokertab', target: '100', dial: true };
+        const fritzSecrets = { ...secrets, passwords: { 100: 'password100' }, fritzboxPassword: 'geheim;123' };
+        const generate = (settings = {}, extra = {}, more = {}) =>
+            generateConfig(config(tablets, { videoCodecs: ['vp8'], fritzbox: { ...fritzbox, ...settings }, ...more }), {
+                ...fritzSecrets,
+                ...extra,
+            });
+
+        it('registers as IP phone and rings the target for its calls', () => {
+            const r = generate();
+            assert.deepEqual(r.warnings, []);
+            assert.deepEqual(r.fritzbox, fritzbox);
+            const pjsip = r.files['pjsip.conf'];
+            // UDP also without a SIP subscriber
+            assert.deepEqual(pjsip.match(/^\[[^\]]*\]/gm), [
+                '[global]',
+                '[transport-wss]',
+                '[transport-udp]',
+                '[webrtc-endpoint]',
+                '[sip-endpoint]',
+                '[aor-template]',
+                '[auth-template]',
+                '[100]',
+                '[100]',
+                '[100]',
+                '[fritzbox]',
+                '[fritzbox]',
+                '[fritzbox]',
+                '[fritzbox]',
+                '[fritzbox]',
+            ]);
+            assert.match(pjsip, /^endpoint_identifier_order=username,ip,anonymous$/m);
+            assert.match(pjsip, /^server_uri=sip:192\.168\.178\.1$/m);
+            assert.match(pjsip, /^client_uri=sip:iobrokertab@192\.168\.178\.1$/m);
+            assert.match(pjsip, /^contact_user=iobroker$/m);
+            assert.match(pjsip, /^username=iobrokertab$/m);
+            // a ; would start a comment
+            assert.match(pjsip, /^password=geheim\\;123$/m);
+            assert.match(pjsip, /^contact=sip:192\.168\.178\.1$/m);
+            assert.match(pjsip, /^match=192\.168\.178\.1$/m);
+            // only by the address, never by a "From: fritzbox" of somebody else
+            assert.match(pjsip, /type=endpoint\ncontext=iobroker-fritzbox\n[^[]*identify_by=ip\n/);
+            // audio only, no opus
+            assert.match(pjsip, /context=iobroker-fritzbox\ntransport=transport-udp\ndisallow=all\nallow=ulaw,alaw\n/);
+            assert.ok(pjsip.indexOf('[fritzbox]') < pjsip.indexOf('#tryinclude iobroker/pjsip_custom.conf'));
+
+            const ext = r.files['extensions.conf'];
+            const dial = ext.indexOf('exten => _**X!,1,Dial(PJSIP/${EXTEN}@fritzbox,60)');
+            assert.ok(dial > ext.indexOf('[iobroker]'), 'the subscribers dial the FRITZ!Box');
+            assert.ok(dial < ext.indexOf('#tryinclude'));
+            assert.ok(
+                ext.endsWith(
+                    [
+                        '[iobroker-fritzbox]',
+                        '; calls of the FRITZ!Box to its IP phone ring at 100, whatever number they carry',
+                        'exten => _[+*#0-9a-zA-Z]!,1,Goto(iobroker,100,1)',
+                        '',
+                    ].join('\n'),
+                ),
+            );
+            matchSnapshot('fritzbox', r.files);
+        });
+
+        it('takes a port, a group as target and can leave out dialing into the FRITZ!Box', () => {
+            const r = generate(
+                { host: 'fritz.box:5070', target: '700', dial: false },
+                {},
+                { groups: [{ extension: '700', name: 'All tablets', members: ['100'], ringTime: 30, enabled: true }] },
+            );
+            assert.deepEqual(r.warnings, []);
+            const pjsip = r.files['pjsip.conf'];
+            assert.match(pjsip, /^server_uri=sip:fritz\.box:5070$/m);
+            assert.match(pjsip, /^client_uri=sip:iobrokertab@fritz\.box:5070$/m);
+            assert.match(pjsip, /^contact=sip:fritz\.box:5070$/m);
+            assert.match(pjsip, /^from_domain=fritz\.box$/m);
+            assert.match(pjsip, /^match=fritz\.box$/m);
+            assert.match(r.files['extensions.conf'], /Goto\(iobroker,700,1\)/);
+            assert.doesNotMatch(r.files['extensions.conf'], /_\*\*X!/);
+        });
+
+        it('is left out with a warning if a setting is missing or wrong', () => {
+            for (const [settings, extra, reason] of [
+                [{ host: '' }, {}, 'invalid address'],
+                [{ host: 'fritz box' }, {}, 'invalid address'],
+                [{ host: '192.168.178.1:70000' }, {}, 'invalid address'],
+                [{ user: '' }, {}, 'invalid user name'],
+                [{ user: 'iobroker tab' }, {}, 'invalid user name'],
+                [{}, { fritzboxPassword: '' }, 'no password'],
+                [{}, { fritzboxPassword: ' geheim' }, 'begins or ends with a space'],
+                [{ target: '999' }, {}, '"999" is no active subscriber or group'],
+                [{ target: '' }, {}, 'is no active subscriber or group'],
+            ]) {
+                const r = generate(settings, extra);
+                assert.equal(r.fritzbox, null, reason);
+                assert.equal(r.warnings.length, 1, reason);
+                assert.ok(r.warnings[0].startsWith('Registration at the FRITZ!Box skipped: '), reason);
+                assert.ok(r.warnings[0].includes(reason), `${reason}: ${r.warnings[0]}`);
+                assert.doesNotMatch(
+                    r.files['pjsip.conf'],
+                    /fritzbox|\[transport-udp\]|endpoint_identifier_order/,
+                    reason,
+                );
+                assert.doesNotMatch(r.files['extensions.conf'], /fritzbox/, reason);
+            }
+            // switched off: no warning
+            const off = generate({ enabled: false, host: '' });
+            assert.deepEqual(off.warnings, []);
+            assert.equal(off.fritzbox, null);
+            assert.doesNotMatch(off.files['pjsip.conf'], /fritzbox/);
+        });
+
+        it('cannot create new sections or options', () => {
+            for (const [settings, extra] of [
+                [{ host: '192.168.178.1\n[evil]' }, {}],
+                [{ user: 'tab\nallow=all' }, {}],
+                [{ target: '100\n[x]' }, {}],
+                [{}, { fritzboxPassword: 'pw\n[admin]' }],
+                [{}, { fritzboxPassword: 'pw\r\ntype=endpoint' }],
+            ]) {
+                const r = generate(settings, extra);
+                assert.equal(r.fritzbox, null, JSON.stringify(settings) + JSON.stringify(extra));
+                assert.doesNotMatch(r.files['pjsip.conf'], /fritzbox|^\[(evil|admin|x)\]|^allow=all$|^pw/m);
+                assert.doesNotMatch(r.files['extensions.conf'], /fritzbox|^\[x\]/m);
+                assert.equal(r.warnings.length, 1);
+            }
+            assert.match(generate({}, { fritzboxPassword: 'a\x01b' }).warnings[0], /control characters/);
+        });
+    });
+
     it('limits the devices of a subscriber', () => {
         const pjsip = generateConfig(
             config([

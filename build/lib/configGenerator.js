@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.DEFAULT_MAX_CONTACTS = exports.LOG_FILE = exports.CONTAINER_LOG_DIR = exports.ASTERISK_LOG_LEVELS = exports.ALL_VIDEO_CODECS = exports.ALL_CODECS = exports.RESTART_FILES = exports.SECRET_FILES = exports.CONTAINER_DIR = exports.MIN_PASSWORD_LENGTH = exports.ECHO_EXTENSION = exports.AMI_USER = exports.AGENT_CONTEXT = exports.CONTEXT = exports.REALM = exports.HEADER = void 0;
+exports.DEFAULT_MAX_CONTACTS = exports.LOG_FILE = exports.CONTAINER_LOG_DIR = exports.ASTERISK_LOG_LEVELS = exports.ALL_VIDEO_CODECS = exports.ALL_CODECS = exports.RESTART_FILES = exports.SECRET_FILES = exports.CONTAINER_DIR = exports.MIN_PASSWORD_LENGTH = exports.FRITZBOX_CONTACT_USER = exports.FRITZBOX_CONTEXT = exports.FRITZBOX = exports.ECHO_EXTENSION = exports.AMI_USER = exports.AGENT_CONTEXT = exports.CONTEXT = exports.REALM = exports.HEADER = void 0;
 exports.toMaxContacts = toMaxContacts;
 exports.sanitizeName = sanitizeName;
 exports.sanitizeHost = sanitizeHost;
@@ -8,6 +8,10 @@ exports.isValidExtension = isValidExtension;
 exports.md5Credential = md5Credential;
 exports.validateSubscribers = validateSubscribers;
 exports.validateGroups = validateGroups;
+exports.isValidSipHost = isValidSipHost;
+exports.isValidSipUser = isValidSipUser;
+exports.escapeConfigValue = escapeConfigValue;
+exports.validateFritzbox = validateFritzbox;
 exports.getLogCommands = getLogCommands;
 exports.genStartScript = genStartScript;
 exports.generateConfig = generateConfig;
@@ -30,12 +34,18 @@ exports.CONTEXT = 'iobroker';
 exports.AGENT_CONTEXT = 'iobroker-agent';
 exports.AMI_USER = 'iobroker';
 exports.ECHO_EXTENSION = '600';
+/** Endpoint, registration, auth and AOR of the FRITZ!Box, where Asterisk is an IP phone */
+exports.FRITZBOX = 'fritzbox';
+/** Where the calls of the FRITZ!Box to its IP phone arrive */
+exports.FRITZBOX_CONTEXT = 'iobroker-fritzbox';
+/** User part of the contact that Asterisk registers at the FRITZ!Box, so the request URI of its calls */
+exports.FRITZBOX_CONTACT_USER = 'iobroker';
 /** Minimal length of a subscriber password */
 exports.MIN_PASSWORD_LENGTH = 4;
 /** Directory of the generated files inside the container */
 exports.CONTAINER_DIR = '/etc/asterisk/iobroker';
-/** Files with secrets in clear text - written with mode 0600 */
-exports.SECRET_FILES = ['manager.conf', 'keys/asterisk.key'];
+/** Files with secrets - written with mode 0600. pjsip.conf: the password of the FRITZ!Box in clear text */
+exports.SECRET_FILES = ['manager.conf', 'pjsip.conf', 'keys/asterisk.key'];
 /** Files that require a restart of Asterisk (or of the container) instead of a reload */
 exports.RESTART_FILES = ['start.sh', 'modules.conf', 'manager.conf'];
 exports.ALL_CODECS = ['opus', 'g722', 'ulaw', 'alaw'];
@@ -168,6 +178,58 @@ function validateGroups(config, subscribers) {
     }
     return { groups, warnings };
 }
+/** `host` or `host:port` of the FRITZ!Box: an IPv4 address or a host name */
+function isValidSipHost(value) {
+    const m = /^([A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?)(?::([0-9]{1,5}))?$/.exec(value);
+    return !!m && (!m[2] || (Number(m[2]) > 0 && Number(m[2]) < 65536));
+}
+/** User name of the IP phone: what a FRITZ!Box accepts and a SIP URI carries without escaping */
+function isValidSipUser(value) {
+    return /^[A-Za-z0-9._+-]{1,64}$/.test(value);
+}
+/**
+ * A value in a config file of Asterisk: `;` starts a comment unless a backslash stands before it. The parser removes
+ * that backslash and keeps all others. Line breaks must be rejected before.
+ *
+ * @param value e.g. a password
+ */
+function escapeConfigValue(value) {
+    return value.replace(/;/g, '\\;');
+}
+/** Validate the registration at the FRITZ!Box: without address, user, password or a valid target it is left out */
+function validateFritzbox(config, secrets, subscribers, groups) {
+    const fritzbox = config.fritzbox;
+    if (!fritzbox?.enabled) {
+        return { fritzbox: null, warnings: [] };
+    }
+    const host = String(fritzbox.host ?? '').trim();
+    const user = String(fritzbox.user ?? '').trim();
+    const target = String(fritzbox.target ?? '').trim();
+    const password = secrets.fritzboxPassword || '';
+    const problems = [];
+    if (!isValidSipHost(host)) {
+        problems.push(`invalid address "${sanitizeName(host)}" (IP address or host name, optionally with :port)`);
+    }
+    if (!isValidSipUser(user)) {
+        problems.push(`invalid user name "${sanitizeName(user)}" (letters, digits, . _ + -)`);
+    }
+    if (!password) {
+        problems.push('no password');
+    }
+    else if (Array.from(password).some(ch => ch.charCodeAt(0) < 0x20 || ch.charCodeAt(0) === 0x7f)) {
+        problems.push('the password contains control characters');
+    }
+    else if (password.trim() !== password) {
+        problems.push('the password begins or ends with a space');
+    }
+    if (!subscribers.some(s => s.extension === target) && !groups.some(g => g.extension === target)) {
+        problems.push(`"${sanitizeName(target)}" is no active subscriber or group`);
+    }
+    if (problems.length) {
+        return { fritzbox: null, warnings: [`Registration at the FRITZ!Box skipped: ${problems.join(', ')}`] };
+    }
+    return { fritzbox: { enabled: true, host, user, target, dial: !!fritzbox.dial }, warnings: [] };
+}
 function codecList(codecs, kind, videoCodecs = []) {
     let list = (codecs || []).filter(c => exports.ALL_CODECS.includes(c));
     if (kind === 'sip') {
@@ -197,11 +259,78 @@ function genHttp(config) {
         '',
     ].join('\n');
 }
-function genPjsip(config, secrets, subscribers) {
+/**
+ * Asterisk as IP phone of the FRITZ!Box: the registration, the endpoint for its calls in both directions and the
+ * identification of its requests by the address
+ *
+ * @param config the configuration, for the codecs
+ * @param fritzbox the validated settings
+ * @param password the password of the IP phone
+ */
+function genFritzbox(config, fritzbox, password) {
+    const server = `sip:${fritzbox.host}`;
+    const address = fritzbox.host.split(':')[0];
+    return [
+        '; ---- FRITZ!Box: Asterisk is an IP phone there ----',
+        `[${exports.FRITZBOX}]`,
+        'type=registration',
+        'transport=transport-udp',
+        `outbound_auth=${exports.FRITZBOX}`,
+        `server_uri=${server}`,
+        `client_uri=sip:${fritzbox.user}@${fritzbox.host}`,
+        `contact_user=${exports.FRITZBOX_CONTACT_USER}`,
+        'expiration=300',
+        'retry_interval=30',
+        // a wrong password or user name: try again now and then, the user may fix it in the FRITZ!Box
+        'forbidden_retry_interval=60',
+        'fatal_retry_interval=60',
+        'max_retries=1000000',
+        '',
+        `[${exports.FRITZBOX}]`,
+        'type=auth',
+        'auth_type=userpass',
+        `username=${fritzbox.user}`,
+        `password=${escapeConfigValue(password)}`,
+        '',
+        `[${exports.FRITZBOX}]`,
+        'type=aor',
+        `contact=${server}`,
+        '',
+        `[${exports.FRITZBOX}]`,
+        'type=endpoint',
+        `context=${exports.FRITZBOX_CONTEXT}`,
+        'transport=transport-udp',
+        'disallow=all',
+        // no video: the FRITZ!Box only knows audio
+        `allow=${codecList(config.codecs, 'sip')}`,
+        `outbound_auth=${exports.FRITZBOX}`,
+        `aors=${exports.FRITZBOX}`,
+        // calls into the FRITZ!Box come from its IP phone
+        `from_user=${fritzbox.user}`,
+        `from_domain=${address}`,
+        // there is no password for its calls: only by its address, never by a "From: fritzbox" of somebody else
+        'identify_by=ip',
+        'direct_media=no',
+        'allow_subscribe=no',
+        '',
+        `[${exports.FRITZBOX}]`,
+        'type=identify',
+        `endpoint=${exports.FRITZBOX}`,
+        `match=${address}`,
+        '',
+    ];
+}
+function genPjsip(config, secrets, subscribers, fritzbox = null) {
     const lines = [exports.HEADER, ''];
     const externalAddress = sanitizeHost(config.externalAddress);
-    const hasSip = subscribers.some(s => s.kind === 'sip');
-    lines.push('[global]', 'type=global', `default_realm=${exports.REALM}`, 'user_agent=ioBroker PBX', '');
+    const hasSip = subscribers.some(s => s.kind === 'sip') || !!fritzbox;
+    lines.push('[global]', 'type=global', `default_realm=${exports.REALM}`, 'user_agent=ioBroker PBX');
+    if (fritzbox) {
+        // The requests of the FRITZ!Box are identified by its address. If it is a SIP subscriber, too (number of
+        // "another provider"), its own requests carry the extension as user and must stay with the subscriber.
+        lines.push('endpoint_identifier_order=username,ip,anonymous');
+    }
+    lines.push('');
     // Clients in these networks keep getting the local address, all others the external one
     const nat = externalAddress
         ? [
@@ -228,6 +357,9 @@ function genPjsip(config, secrets, subscribers) {
         const password = secrets.passwords[sub.extension];
         const maxContacts = toMaxContacts(sub.maxContacts);
         lines.push(`; ---- ${sub.extension} (${sub.kind}) ----`, `[${sub.extension}](${sub.kind === 'sip' ? 'sip-endpoint' : 'webrtc-endpoint'})`, `auth=${sub.extension}`, `aors=${sub.extension}`, `callerid="${sub.name}" <${sub.extension}>`, '', `[${sub.extension}](aor-template)`, ...(maxContacts !== exports.DEFAULT_MAX_CONTACTS ? [`max_contacts=${maxContacts}`] : []), '', `[${sub.extension}](auth-template)`, `username=${sub.extension}`, `md5_cred=${md5Credential(sub.extension, password)}`, '');
+    }
+    if (fritzbox) {
+        lines.push(...genFritzbox(config, fritzbox, secrets.fritzboxPassword || ''));
     }
     lines.push('#tryinclude iobroker/pjsip_custom.conf', '');
     return lines.join('\n');
@@ -265,7 +397,7 @@ function genGroup(group) {
     lines.push(` same => n(m${group.members.length}),GotoIf($[\${LEN(\${RING})} = 0]?end)`, ` same => n,Dial(\${RING:1},${group.ringTime})`, ' same => n(end),Hangup()', '');
     return lines;
 }
-function genExtensions(config, subscribers, groups = []) {
+function genExtensions(config, subscribers, groups = [], fritzbox = null) {
     const lines = [exports.HEADER, '[general]', 'static=yes', 'writeprotect=yes', 'clearglobalvars=no', '', `[${exports.CONTEXT}]`];
     if (config.echoTest) {
         lines.push(`exten => ${exports.ECHO_EXTENSION},1,Answer()`, ' same => n,Wait(1)', ' same => n,Playback(hello-world)', ' same => n,Echo()', ' same => n,Hangup()', '');
@@ -277,7 +409,13 @@ function genExtensions(config, subscribers, groups = []) {
     for (const group of groups) {
         lines.push(`; ---- group ${group.extension} (${group.name}): ${group.members.join(', ')} ----`, ...genGroup(group));
     }
+    if (fritzbox?.dial) {
+        lines.push('; ---- FRITZ!Box: its internal numbers, e.g. **610 (a DECT phone) or **9 (all its phones) ----', `exten => _**X!,1,Dial(PJSIP/\${EXTEN}@${exports.FRITZBOX},60)`, ' same => n,Hangup()', '');
+    }
     lines.push('#tryinclude iobroker/extensions_custom.conf', '', `[${exports.AGENT_CONTEXT}]`, '; a ringing call taken over by the adapter (message "answer"): tones to the caller, e.g. to open the door', 'exten => answer,1,Answer()', ' same => n,Wait(1)', ' same => n,ExecIf($["${IOB_DTMF}" != ""]?SendDTMF(${IOB_DTMF}))', ' same => n,Wait(${IOB_HANGUP})', ' same => n,Hangup()', '');
+    if (fritzbox) {
+        lines.push(`[${exports.FRITZBOX_CONTEXT}]`, `; calls of the FRITZ!Box to its IP phone ring at ${fritzbox.target}, whatever number they carry`, `exten => _[+*#0-9a-zA-Z]!,1,Goto(${exports.CONTEXT},${fritzbox.target},1)`, '');
+    }
     return lines.join('\n');
 }
 function genManager(config, secrets) {
@@ -390,7 +528,7 @@ function genLogger(config) {
     return lines.join('\n');
 }
 /**
- * Entry point of the container. The image is a plain `ubuntu:24.04`: Asterisk (with res_srtp, WSS
+ * Entry point of the container. The image is a plain `ubuntu:26.04`: Asterisk 22 (with res_srtp, WSS
  * transport and PJSIP) is installed by apt the first time the container starts and stays in the
  * container until it is recreated.
  */
@@ -453,11 +591,13 @@ function generateConfig(config, secrets, assets = {}) {
     const { subscribers, warnings } = validateSubscribers(config, secrets);
     const { groups, warnings: groupWarnings } = validateGroups(config, subscribers);
     warnings.push(...groupWarnings);
+    const { fritzbox, warnings: fritzboxWarnings } = validateFritzbox(config, secrets, subscribers, groups);
+    warnings.push(...fritzboxWarnings);
     const files = {
         'http.conf': genHttp(config),
-        'pjsip.conf': genPjsip(config, secrets, subscribers),
+        'pjsip.conf': genPjsip(config, secrets, subscribers, fritzbox),
         'rtp.conf': genRtp(config),
-        'extensions.conf': genExtensions(config, subscribers, groups),
+        'extensions.conf': genExtensions(config, subscribers, groups, fritzbox),
         'manager.conf': genManager(config, secrets),
         'modules.conf': genModules(),
         'logger.conf': genLogger(config),
@@ -474,7 +614,7 @@ function generateConfig(config, secrets, assets = {}) {
             files[`static-http/${testPage_1.PHONE_FILE}`] = assets.phone;
         }
     }
-    return { files, warnings, subscribers, groups };
+    return { files, warnings, subscribers, groups, fritzbox };
 }
 /** Which Asterisk modules must be reloaded for the changed files */
 function getReloadCommands(changedFiles) {
