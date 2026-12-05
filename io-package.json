@@ -5,16 +5,16 @@
     "news": {
       "0.7.1": {
         "en": "Phone: the number of the second camera takes several numbers separated by commas, e.g. one per bell button of a door station: the call button calls the first one, a call from any of them shows the picture",
-        "de": "Telefon: Die Nummer der zweiten Kamera nimmt mehrere durch Kommas getrennte Zahlen an, z. B. eine pro Türstation: Die Ruftaste ruft die erste an, ein Anruf von einer von ihnen zeigt das Bild",
-        "ru": "Телефон: номер второй камеры состоит из нескольких цифр, разделенных запятыми, например, по одной на кнопку звонка на дверной станции: кнопка вызова звонит на первую, звонок с любого из них показывает изображение",
-        "pt": "Telefone: o número da segunda câmera tem vários números separados por vírgulas, por exemplo, um por campainha de uma porta: o botão chama a primeira, uma chamada de qualquer uma mostra a imagem",
-        "nl": "Telefoon: voor het nummer van de tweede camera zijn meerdere cijfers nodig, gescheiden door komma's, bijvoorbeeld één per belknop van een deurstation: met de belknop wordt de eerste gebeld, een oproep van een van deze camera's wordt het beeld weergegeven",
-        "fr": "Téléphone : le numéro de la deuxième caméra est composé de plusieurs chiffres séparés par des virgules, par exemple un par bouton de sonnerie d'un portier : le bouton d'appel appelle le premier, l'appel de l'un d'eux montre la photo",
-        "it": "Telefono: il numero della seconda telecamera prende più numeri separati da virgole, ad esempio uno per campanello del citofono: il pulsante di chiamata chiama il primo",
-        "es": "Teléfono: el número de la segunda cámara toma varios números separados por comas, por ejemplo, uno por timbre de una puerta: el botón de llamada llama al primero, una llamada de cualquiera de ellos muestra la imagen",
-        "pl": "Telefon: numer drugiego aparatu przyjmuje kilka cyfr oddzielonych przecinkami, np. jeden przycisk na dzwonek stacji drzwiowej: przycisk połączenia wywołuje pierwszą, połączenie z dowolnej z nich pokazuje obraz",
-        "uk": "Телефон: номер другої камери приймає кілька номерів, розділених комами, наприклад, по одному на кнопку дзвінка дверної станції: кнопка виклику викликає перший, дзвінок з будь-якого з них показує зображення",
-        "zh-cn": "电话：第二个摄像头的号码需要几个数字，用逗号分隔，例如，门口的每个铃声按钮一个：呼叫按钮呼叫第一个摄像头，其中任何一个的电话都会显示画面"
+        "de": "Telefon: Bei der zweiten Kamera lassen sich mehrere Nummern mit Komma getrennt eintragen, z.B. eine pro Klingeltaste einer Sprechstelle: Die Anruf-Taste wählt die erste, ein Anruf von jeder zeigt das Bild",
+        "ru": "Телефон: для второй камеры можно указать несколько номеров через запятую, например по одному на кнопку звонка вызывной панели: кнопка вызова набирает первый, звонок с любого из них показывает изображение",
+        "pt": "Telefone: na segunda câmara podem ser indicados vários números separados por vírgulas, p. ex. um por botão de campainha de uma estação: o botão de chamada liga para o primeiro, uma chamada de qualquer um deles mostra a imagem",
+        "nl": "Telefoon: bij de tweede camera kunnen meerdere nummers worden ingevuld, gescheiden door komma's, bijv. één per beltoets van een deurstation: de belknop belt het eerste, een gesprek van elk ervan toont het beeld",
+        "fr": "Téléphone : la deuxième caméra accepte plusieurs numéros séparés par des virgules, p. ex. un par bouton de sonnette d'un poste : le bouton d'appel compose le premier, un appel de n'importe lequel affiche l'image",
+        "it": "Telefono: per la seconda telecamera si possono indicare più numeri separati da virgole, ad es. uno per pulsante del campanello di una postazione: il pulsante di chiamata chiama il primo, una chiamata da uno qualsiasi mostra l'immagine",
+        "es": "Teléfono: la segunda cámara admite varios números separados por comas, p. ej. uno por pulsador de timbre de una estación: el botón de llamada marca el primero, una llamada de cualquiera de ellos muestra la imagen",
+        "pl": "Telefon: dla drugiej kamery można podać kilka numerów oddzielonych przecinkami, np. po jednym na przycisk dzwonka stacji: przycisk połączenia wybiera pierwszy, połączenie z dowolnego z nich pokazuje obraz",
+        "uk": "Телефон: для другої камери можна вказати кілька номерів через кому, наприклад по одному на кнопку дзвінка викличної панелі: кнопка виклику набирає перший, дзвінок з будь-якого з них показує зображення",
+        "zh-cn": "电话：第二个摄像头可填写多个号码，用逗号分隔，例如门口机每个门铃按钮一个：呼叫按钮拨打第一个，来自其中任一号码的通话都会显示该画面"
       },
       "0.7.0": {
         "en": "Phone: the second camera can have a station of its own (number and action button), e.g. the gate: while its picture is shown, the call button calls its number and the action button does its action, and a call from or to this number starts with its picture",
