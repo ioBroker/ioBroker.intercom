@@ -644,7 +644,7 @@ SIP-Nachricht mit auf - nur zur Fehlersuche.
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 0.7.1 (2026-12-05)
 - (@GermanBluefox) Phone: the number of the second camera takes several numbers separated by commas, e.g. one per bell button of a door station: the call button calls the first one, a call from any of them shows the picture
 
 ### 0.7.0 (2026-12-05)

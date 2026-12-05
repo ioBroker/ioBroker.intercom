@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "intercom",
-    "version": "0.7.0",
+    "version": "0.7.1",
     "news": {
+      "0.7.1": {
+        "en": "Phone: the number of the second camera takes several numbers separated by commas, e.g. one per bell button of a door station: the call button calls the first one, a call from any of them shows the picture",
+        "de": "Telefon: Die Nummer der zweiten Kamera nimmt mehrere durch Kommas getrennte Zahlen an, z. B. eine pro Türstation: Die Ruftaste ruft die erste an, ein Anruf von einer von ihnen zeigt das Bild",
+        "ru": "Телефон: номер второй камеры состоит из нескольких цифр, разделенных запятыми, например, по одной на кнопку звонка на дверной станции: кнопка вызова звонит на первую, звонок с любого из них показывает изображение",
+        "pt": "Telefone: o número da segunda câmera tem vários números separados por vírgulas, por exemplo, um por campainha de uma porta: o botão chama a primeira, uma chamada de qualquer uma mostra a imagem",
+        "nl": "Telefoon: voor het nummer van de tweede camera zijn meerdere cijfers nodig, gescheiden door komma's, bijvoorbeeld één per belknop van een deurstation: met de belknop wordt de eerste gebeld, een oproep van een van deze camera's wordt het beeld weergegeven",
+        "fr": "Téléphone : le numéro de la deuxième caméra est composé de plusieurs chiffres séparés par des virgules, par exemple un par bouton de sonnerie d'un portier : le bouton d'appel appelle le premier, l'appel de l'un d'eux montre la photo",
+        "it": "Telefono: il numero della seconda telecamera prende più numeri separati da virgole, ad esempio uno per campanello del citofono: il pulsante di chiamata chiama il primo",
+        "es": "Teléfono: el número de la segunda cámara toma varios números separados por comas, por ejemplo, uno por timbre de una puerta: el botón de llamada llama al primero, una llamada de cualquiera de ellos muestra la imagen",
+        "pl": "Telefon: numer drugiego aparatu przyjmuje kilka cyfr oddzielonych przecinkami, np. jeden przycisk na dzwonek stacji drzwiowej: przycisk połączenia wywołuje pierwszą, połączenie z dowolnej z nich pokazuje obraz",
+        "uk": "Телефон: номер другої камери приймає кілька номерів, розділених комами, наприклад, по одному на кнопку дзвінка дверної станції: кнопка виклику викликає перший, дзвінок з будь-якого з них показує зображення",
+        "zh-cn": "电话：第二个摄像头的号码需要几个数字，用逗号分隔，例如，门口的每个铃声按钮一个：呼叫按钮呼叫第一个摄像头，其中任何一个的电话都会显示画面"
+      },
       "0.7.0": {
         "en": "Phone: the second camera can have a station of its own (number and action button), e.g. the gate: while its picture is shown, the call button calls its number and the action button does its action, and a call from or to this number starts with its picture",
         "de": "Telefon: Die zweite Kamera kann eine eigene Sprechstelle haben (Nummer und Aktionstaste), z.B. das Tor: Solange ihr Bild angezeigt wird, wählt die Anruf-Taste deren Nummer und die Aktionstaste führt deren Aktion aus; ein Anruf von oder zu dieser Nummer beginnt mit ihrem Bild",
@@ -80,19 +93,6 @@
         "pl": "Dodano komponent internetowy „iob-intercom-phone” (telefon) dla Aura i innych hostów (`common.webcomponents`)",
         "uk": "Додано веб-компонент `iob-intercom-phone` (телефон) для Aura та інших хостів (`Common.WebComponents`)",
         "zh-cn": "为 Aura 和其他主机（`common.webComponents`）添加了网络组件 `iob-intercom-phone`（电话）"
-      },
-      "0.2.2": {
-        "en": "Added second camera",
-        "de": "Zweite Kamera hinzugefügt",
-        "ru": "Добавлена вторая камера",
-        "pt": "Outra câmera",
-        "nl": "Tweede camera toegevoegd",
-        "fr": "Deuxième caméra ajoutée",
-        "it": "Aggiunta 2a camera",
-        "es": "Añadió una segunda cámara",
-        "pl": "Dodano drugą kamerę",
-        "uk": "Додана друга камера",
-        "zh-cn": "增加了第二台摄像头"
       }
     },
     "titleLang": {
