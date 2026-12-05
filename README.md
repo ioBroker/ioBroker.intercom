@@ -141,8 +141,9 @@ The widget **Phone** registers as a WebRTC subscriber and offers:
 - a **second camera** (e.g. the driveway): during a call a button in the picture switches between the video of the
   other party and the two cameras. The second camera can have a station of its own, e.g. the gate: while its picture
   is shown, the call button calls its number and the action button does its action ("Open gate"), and a call from or
-  to this number starts with its picture. Without a call the picture is switched before calling, with "Show the
-  camera also without a call",
+  to this number starts with its picture. A station with several numbers, e.g. one per bell button, gets them
+  separated by commas: the call button calls the first one, a call from any of them shows the picture. Without a call
+  the picture is switched before calling, with "Show the camera also without a call",
 - **cameras of the frigate adapter** as picture source, selected from the list of the instance: as snapshots over
   ioBroker (works everywhere, also through the cloud) or as live MJPEG stream of its web extension (needs a web
   instance with HTTPS, because the phone page is HTTPS; otherwise the snapshots are used),
@@ -495,8 +496,9 @@ erscheint). Das Widget **Telefon** meldet sich als WebRTC-Teilnehmer an und biet
 - eine **zweite Kamera** (z.B. die Einfahrt): Im Gespräch schaltet eine Taste im Bild zwischen dem Video der
   Gegenseite und den beiden Kameras um. Die zweite Kamera kann eine eigene Sprechstelle haben, z.B. das Tor: Solange
   ihr Bild angezeigt wird, wählt die Anruf-Taste deren Nummer und die Aktionstaste führt deren Aktion aus („Tor
-  öffnen“); ein Anruf von oder zu dieser Nummer beginnt mit ihrem Bild. Ohne Anruf wird das Bild vor dem Anrufen
-  umgeschaltet, mit „Kamera auch ohne Anruf anzeigen“,
+  öffnen“); ein Anruf von oder zu dieser Nummer beginnt mit ihrem Bild. Hat die Sprechstelle mehrere Nummern, z.B.
+  eine pro Klingeltaste, werden sie mit Komma getrennt eingetragen: Die Anruf-Taste wählt die erste, ein Anruf von
+  jeder zeigt das Bild. Ohne Anruf wird das Bild vor dem Anrufen umgeschaltet, mit „Kamera auch ohne Anruf anzeigen“,
 - **Kameras des frigate-Adapters** als Bildquelle, ausgewählt aus der Liste der Instanz: als Snapshots über
   ioBroker (funktioniert überall, auch über die Cloud) oder als Live-MJPEG-Stream seiner Web-Erweiterung (braucht
   eine Web-Instanz mit HTTPS, weil die Telefonseite HTTPS ist; sonst werden Snapshots verwendet),
@@ -642,6 +644,9 @@ SIP-Nachricht mit auf - nur zur Fehlersuche.
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+- (@GermanBluefox) Phone: the number of the second camera takes several numbers separated by commas, e.g. one per bell button of a door station: the call button calls the first one, a call from any of them shows the picture
+
 ### 0.7.0 (2026-12-05)
 - (@GermanBluefox) Phone: the second camera can have a station of its own (number and action button), e.g. the gate: while its picture is shown, the call button calls its number and the action button does its action, and a call from or to this number starts with its picture
 

@@ -3,7 +3,7 @@
  */
 import type { Ringtone, RingtoneKind } from '../../src-www/src/SipPhone';
 import { pressActionState, resetSeconds } from './actionState';
-import { actionOf, cameraTarget, type CameraTarget } from './cameraTargets';
+import { actionOf, cameraTarget, numbersOf, type CameraTarget } from './cameraTargets';
 import { watchStateOf } from './cameraWatch';
 import type { PhoneConfig } from './phoneRegistry';
 
@@ -245,7 +245,8 @@ export function getViewOptions(
     ];
     return {
         title: String(settings.title || ''),
-        number: String(settings.number || '').trim(),
+        // several numbers are those of one station: the call button calls the first one
+        number: numbersOf(settings.number)[0] || '',
         numberLabel: String(settings.numberLabel || ''),
         showKeypad: flag(settings.showKeypad, true),
         video,

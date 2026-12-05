@@ -1,13 +1,19 @@
 const assert = require('node:assert/strict');
 
 // Plain TypeScript without imports at runtime: Node.js >= 22.18 strips the types itself
-const { actionOf, cameraOfNumber, cameraTarget, pictureState } = require('../../src-shared/src/cameraTargets.ts');
+const {
+    actionOf,
+    cameraOfNumber,
+    cameraTarget,
+    numbersOf,
+    pictureState,
+} = require('../../src-shared/src/cameraTargets.ts');
 
 const DOOR = { number: '**11', numberLabel: 'Haustür', actionLabel: 'Tür öffnen' };
 
 describe('Station at a camera', () => {
     it('the first camera has the number and the action of the phone', () => {
-        assert.deepEqual(cameraTarget({ ...DOOR, camera2Number: '**12' }, 0), { slot: 0, ...DOOR });
+        assert.deepEqual(cameraTarget({ ...DOOR, camera2Number: '**12' }, 0), { slot: 0, numbers: ['**11'], ...DOOR });
     });
 
     it('the second camera has its own number and action', () => {
@@ -15,13 +21,24 @@ describe('Station at a camera', () => {
         assert.deepEqual(cameraTarget(settings, 1), {
             slot: 1,
             number: '**12',
+            numbers: ['**12'],
             numberLabel: 'Tor',
             actionLabel: 'Tor auf',
         });
     });
 
     it('the second camera without its own settings has those of the phone', () => {
-        assert.deepEqual(cameraTarget(DOOR, 1), { slot: 1, ...DOOR });
+        assert.deepEqual(cameraTarget(DOOR, 1), { slot: 1, numbers: ['**11'], ...DOOR });
+    });
+
+    it('a station has several numbers, e.g. one per bell button: the call button calls the first one', () => {
+        assert.deepEqual(numbersOf(' **6221, **6222;**6223  100 '), ['**6221', '**6222', '**6223', '100']);
+        assert.deepEqual(numbersOf(''), []);
+        assert.deepEqual(numbersOf(undefined), []);
+        const target = cameraTarget({ number: '**6231,**6232', camera2Number: '**6221, **6222' }, 1);
+        assert.equal(target.number, '**6221');
+        assert.deepEqual(target.numbers, ['**6221', '**6222']);
+        assert.equal(cameraTarget({ number: '**6231,**6232' }, 0).number, '**6231');
     });
 
     it('an own number does not take the text of the other number', () => {
@@ -29,12 +46,13 @@ describe('Station at a camera', () => {
     });
 
     it('finds the camera of a number', () => {
-        const cameras = [{ number: '**11' }, { number: '**12' }];
-        assert.equal(cameraOfNumber(cameras, '**12'), 1);
+        const cameras = [{ numbers: ['**11'] }, { numbers: ['**6221', '**6222'] }];
+        assert.equal(cameraOfNumber(cameras, '**6222'), 1);
+        assert.equal(cameraOfNumber(cameras, '**6221'), 1);
         assert.equal(cameraOfNumber(cameras, '**11'), 0);
         assert.equal(cameraOfNumber(cameras, '100'), -1);
         // no number never matches a camera without one
-        assert.equal(cameraOfNumber([{ number: '' }], ''), -1);
+        assert.equal(cameraOfNumber([{ numbers: [] }], ''), -1);
     });
 });
 
@@ -67,7 +85,7 @@ describe('Action of a camera', () => {
 });
 
 describe('Picture of the phone', () => {
-    const cameras = [{ number: '**11' }, { number: '**12' }];
+    const cameras = [{ numbers: ['**11'] }, { numbers: ['**12', '**13'] }];
     const base = { cameras, call: 'none', remoteVideo: false, cameraAlways: true, peerNumber: '', chosen: null };
 
     it('without a call and without "camera always" no picture: the number of the phone', () => {
@@ -79,11 +97,13 @@ describe('Picture of the phone', () => {
         assert.equal(pictureState({ ...base, chosen: 'camera1' }).camera, 1);
     });
 
-    it('a call of the number of a camera starts with its picture', () => {
+    it('a call of a number of a camera starts with its picture', () => {
         for (const call of ['incoming', 'calling', 'incall']) {
-            const state = pictureState({ ...base, cameraAlways: false, call, peerNumber: '**12' });
-            assert.equal(state.source, 'camera1', call);
-            assert.equal(state.camera, 1, call);
+            for (const peerNumber of ['**12', '**13']) {
+                const state = pictureState({ ...base, cameraAlways: false, call, peerNumber });
+                assert.equal(state.source, 'camera1', `${call} ${peerNumber}`);
+                assert.equal(state.camera, 1, `${call} ${peerNumber}`);
+            }
         }
     });
 

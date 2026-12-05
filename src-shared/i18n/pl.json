@@ -48,7 +48,7 @@
     "group_camera2": "Druga kamera",
     "camera2_url_tooltip": "Adres URL zdjęcia lub MJPEG drugiej kamery. Podczas rozmowy przycisk na obrazie przełącza między obrazami",
     "camera2_number": "Numer przy tej kamerze",
-    "camera2_number_tooltip": "Dopóki wyświetlany jest ten obraz, przycisk połączenia wybiera ten numer, np. bramę; połączenie z tego numeru lub do niego zaczyna się od tego obrazu. Puste: numer z sekcji „Połączenie”. Bez połączenia obraz można przełączać przy włączonym „Pokazuj kamerę także bez połączenia”",
+    "camera2_number_tooltip": "Dopóki wyświetlany jest ten obraz, przycisk połączenia wybiera ten numer, np. bramę; połączenie z tego numeru lub do niego zaczyna się od tego obrazu. Kilka numerów oddzielonych przecinkami, np. po jednym na przycisk dzwonka: przycisk połączenia wybiera pierwszy. Puste: numer z sekcji „Połączenie”. Bez połączenia obraz można przełączać przy włączonym „Pokazuj kamerę także bez połączenia”",
     "camera2_action_label": "Przycisk akcji przy tej kamerze",
     "camera2_action_label_tooltip": "W trakcie rozmowy ten przycisk zastępuje przycisk akcji, dopóki wyświetlany jest ten obraz, np. „Otwórz bramę”. Puste: przycisk akcji telefonu",
     "group_action": "Przycisk akcji",
