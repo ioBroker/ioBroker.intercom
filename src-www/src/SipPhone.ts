@@ -44,6 +44,8 @@ export interface PhoneSnapshot {
     call: CallState;
     /** Display name and/or number of the other party */
     peer: string;
+    /** Number of the other party only, e.g. to find the camera at the door that calls */
+    peerNumber: string;
     /** Start of the connected call (ms), 0 if not connected */
     callStart: number;
     /** Text of the last call end, e.g. "Busy" */
@@ -245,6 +247,7 @@ export class SipPhone {
             extension: '',
             call: 'none',
             peer: '',
+            peerNumber: '',
             callStart: 0,
             lastCallEnd: '',
             muted: false,
@@ -895,10 +898,10 @@ export class SipPhone {
         if (e.originator === 'remote') {
             const incomingVideo = this.#options.video && /^m=video [1-9]/m.test(String(e.request?.body || ''));
             this.log(`Incoming ${incomingVideo ? 'video ' : ''}call from ${peer}`);
-            this.#update({ call: 'incoming', peer, stats: null, lastCallEnd: '', incomingVideo });
+            this.#update({ call: 'incoming', peer, peerNumber: user, stats: null, lastCallEnd: '', incomingVideo });
             this.#startRingtone();
         } else {
-            this.#update({ call: 'calling', peer, stats: null, lastCallEnd: '' });
+            this.#update({ call: 'calling', peer, peerNumber: user, stats: null, lastCallEnd: '' });
         }
     }
 
@@ -1065,7 +1068,15 @@ export class SipPhone {
         this.#closeMedia();
         this.#clearRemoteStream();
         this.#session = null;
-        this.#update({ call: 'none', peer: '', callStart: 0, muted: false, incomingVideo: false, lastCallEnd: reason });
+        this.#update({
+            call: 'none',
+            peer: '',
+            peerNumber: '',
+            callStart: 0,
+            muted: false,
+            incomingVideo: false,
+            lastCallEnd: reason,
+        });
     }
 
     // ------------------------------------------------------------------ statistics

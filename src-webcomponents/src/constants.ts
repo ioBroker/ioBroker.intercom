@@ -100,6 +100,12 @@ export type PhoneElementSettings = {
     camera2FrigateCamera?: string;
     camera2FrigateMode?: 'snapshot' | 'stream';
     camera2Refresh?: number;
+    camera2Number?: string;
+    camera2NumberLabel?: string;
+    camera2ActionLabel?: string;
+    camera2ActionDtmf?: string;
+    camera2ActionOid?: string;
+    camera2ActionReset?: number;
     actionLabel?: string;
     actionDtmf?: string;
     actionOid?: string;

@@ -1128,6 +1128,150 @@
                 "default": 1,
                 "hidden": "data.camera2Source === 'frigate' && data.camera2FrigateMode === 'stream'"
             },
+            "camera2Number": {
+                "type": "text",
+                "label": {
+                    "en": "Number at this camera",
+                    "de": "Nummer an dieser Kamera",
+                    "ru": "Номер у этой камеры",
+                    "pt": "Número nesta câmara",
+                    "nl": "Nummer bij deze camera",
+                    "fr": "Numéro de cette caméra",
+                    "it": "Numero a questa telecamera",
+                    "es": "Número en esta cámara",
+                    "pl": "Numer przy tej kamerze",
+                    "uk": "Номер біля цієї камери",
+                    "zh-cn": "此摄像头处的号码"
+                },
+                "help": {
+                    "en": "While this picture is shown, the call button calls this number, e.g. the gate; a call from or to this number starts with this picture. Empty: the number under \"Call\". Without a call the picture can be switched with \"Show the camera also without a call\"",
+                    "de": "Solange dieses Bild angezeigt wird, wählt die Anruf-Taste diese Nummer, z.B. das Tor; ein Anruf von oder zu dieser Nummer beginnt mit diesem Bild. Leer: die Nummer unter „Anruf“. Ohne Anruf lässt sich das Bild mit „Kamera auch ohne Anruf anzeigen“ umschalten",
+                    "ru": "Пока показывается это изображение, кнопка вызова набирает этот номер, например ворота; звонок с этого номера или на него начинается с этого изображения. Пусто: номер из раздела «Вызов». Без звонка изображение можно переключать с «Показывать камеру и без звонка»",
+                    "pt": "Enquanto esta imagem é mostrada, o botão de chamada liga para este número, p. ex. o portão; uma chamada deste ou para este número começa com esta imagem. Vazio: o número em \"Chamada\". Sem chamada, a imagem pode ser alternada com \"Mostrar a câmera também sem chamada\"",
+                    "nl": "Zolang dit beeld wordt getoond, belt de belknop dit nummer, bijv. de poort; een gesprek van of naar dit nummer begint met dit beeld. Leeg: het nummer onder \"Gesprek\". Zonder gesprek kan het beeld worden gewisseld met \"Camera ook zonder gesprek tonen\"",
+                    "fr": "Tant que cette image est affichée, le bouton d'appel compose ce numéro, p. ex. le portail ; un appel de ou vers ce numéro commence avec cette image. Vide : le numéro sous « Appel ». Sans appel, l'image peut être changée avec « Afficher la caméra aussi sans appel »",
+                    "it": "Finché viene mostrata questa immagine, il pulsante di chiamata chiama questo numero, ad es. il cancello; una chiamata da o verso questo numero inizia con questa immagine. Vuoto: il numero in \"Chiamata\". Senza chiamata l'immagine si può cambiare con \"Mostra la videocamera anche senza chiamata\"",
+                    "es": "Mientras se muestra esta imagen, el botón de llamada marca este número, p. ej. la verja; una llamada desde o hacia este número empieza con esta imagen. Vacío: el número de \"Llamada\". Sin llamada, la imagen se puede cambiar con \"Mostrar la cámara también sin llamada\"",
+                    "pl": "Dopóki wyświetlany jest ten obraz, przycisk połączenia wybiera ten numer, np. bramę; połączenie z tego numeru lub do niego zaczyna się od tego obrazu. Puste: numer z sekcji „Połączenie”. Bez połączenia obraz można przełączać przy włączonym „Pokazuj kamerę także bez połączenia”",
+                    "uk": "Поки показується це зображення, кнопка виклику набирає цей номер, наприклад ворота; дзвінок з цього номера або на нього починається з цього зображення. Порожньо: номер з розділу «Виклик». Без дзвінка зображення можна перемикати з «Показувати камеру й без дзвінка»",
+                    "zh-cn": "显示此画面时，呼叫按钮拨打此号码，例如大门；来自或拨往此号码的通话以此画面开始。为空：使用“通话”中的号码。无通话时，需启用“无通话时也显示摄像头”才能切换画面"
+                }
+            },
+            "camera2NumberLabel": {
+                "type": "text",
+                "label": {
+                    "en": "Text of the call button",
+                    "de": "Text der Anruf-Taste",
+                    "ru": "Текст кнопки вызова",
+                    "pt": "Texto do botão de chamada",
+                    "nl": "Tekst van de belknop",
+                    "fr": "Texte du bouton d'appel",
+                    "it": "Testo del pulsante di chiamata",
+                    "es": "Texto del botón de llamada",
+                    "pl": "Tekst przycisku połączenia",
+                    "uk": "Текст кнопки виклику",
+                    "zh-cn": "呼叫按钮文字"
+                },
+                "hidden": "!data.camera2Number"
+            },
+            "camera2ActionLabel": {
+                "type": "text",
+                "label": {
+                    "en": "Action button at this camera",
+                    "de": "Aktionstaste an dieser Kamera",
+                    "ru": "Кнопка действия у этой камеры",
+                    "pt": "Botão de ação nesta câmara",
+                    "nl": "Actieknop bij deze camera",
+                    "fr": "Bouton d'action de cette caméra",
+                    "it": "Pulsante di azione a questa telecamera",
+                    "es": "Botón de acción en esta cámara",
+                    "pl": "Przycisk akcji przy tej kamerze",
+                    "uk": "Кнопка дії біля цієї камери",
+                    "zh-cn": "此摄像头处的操作按钮"
+                },
+                "help": {
+                    "en": "During a call this button replaces the action button while this picture is shown, e.g. \"Open gate\". Empty: the action button of the phone",
+                    "de": "Im Gespräch ersetzt diese Taste die Aktionstaste, solange dieses Bild angezeigt wird, z.B. „Tor öffnen“. Leer: die Aktionstaste des Telefons",
+                    "ru": "Во время разговора эта кнопка заменяет кнопку действия, пока показывается это изображение, например «Открыть ворота». Пусто: кнопка действия телефона",
+                    "pt": "Durante uma chamada, este botão substitui o botão de ação enquanto esta imagem é mostrada, p. ex. \"Abrir portão\". Vazio: o botão de ação do telefone",
+                    "nl": "Tijdens een gesprek vervangt deze knop de actieknop zolang dit beeld wordt getoond, bijv. \"Poort openen\". Leeg: de actieknop van de telefoon",
+                    "fr": "Pendant un appel, ce bouton remplace le bouton d'action tant que cette image est affichée, p. ex. « Ouvrir le portail ». Vide : le bouton d'action du téléphone",
+                    "it": "Durante una chiamata questo pulsante sostituisce il pulsante di azione finché viene mostrata questa immagine, ad es. \"Apri cancello\". Vuoto: il pulsante di azione del telefono",
+                    "es": "Durante una llamada, este botón sustituye al botón de acción mientras se muestra esta imagen, p. ej. \"Abrir verja\". Vacío: el botón de acción del teléfono",
+                    "pl": "W trakcie rozmowy ten przycisk zastępuje przycisk akcji, dopóki wyświetlany jest ten obraz, np. „Otwórz bramę”. Puste: przycisk akcji telefonu",
+                    "uk": "Під час розмови ця кнопка замінює кнопку дії, поки показується це зображення, наприклад «Відчинити ворота». Порожньо: кнопка дії телефону",
+                    "zh-cn": "通话中显示此画面时，此按钮代替操作按钮，例如“打开大门”。为空：使用电话的操作按钮"
+                }
+            },
+            "camera2ActionDtmf": {
+                "type": "text",
+                "label": {
+                    "en": "Send DTMF tones",
+                    "de": "DTMF-Töne senden",
+                    "ru": "Отправить тоны DTMF",
+                    "pt": "Enviar tons DTMF",
+                    "nl": "DTMF-tonen verzenden",
+                    "fr": "Envoyer des tonalités DTMF",
+                    "it": "Invia toni DTMF",
+                    "es": "Enviar tonos DTMF",
+                    "pl": "Wyślij tony DTMF",
+                    "uk": "Надіслати тони DTMF",
+                    "zh-cn": "发送 DTMF 音"
+                },
+                "hidden": "!data.camera2ActionLabel"
+            },
+            "camera2ActionOid": {
+                "type": "objectId",
+                "types": "state",
+                "label": {
+                    "en": "Set state to true",
+                    "de": "Datenpunkt auf true setzen",
+                    "ru": "Установить состояние в true",
+                    "pt": "Definir estado como true",
+                    "nl": "Datapunt op true zetten",
+                    "fr": "Mettre l'état à true",
+                    "it": "Imposta lo stato su true",
+                    "es": "Poner el estado en true",
+                    "pl": "Ustaw stan na true",
+                    "uk": "Встановити стан у true",
+                    "zh-cn": "将数据点设为 true"
+                },
+                "hidden": "!data.camera2ActionLabel"
+            },
+            "camera2ActionReset": {
+                "type": "number",
+                "label": {
+                    "en": "Reset to false after (seconds)",
+                    "de": "Nach (Sekunden) wieder auf false setzen",
+                    "ru": "Вернуть в false через (секунды)",
+                    "pt": "Voltar para false após (segundos)",
+                    "nl": "Na (seconden) terug naar false",
+                    "fr": "Revenir à false après (secondes)",
+                    "it": "Torna a false dopo (secondi)",
+                    "es": "Volver a false tras (segundos)",
+                    "pl": "Z powrotem na false po (sekundach)",
+                    "uk": "Повернути в false через (секунди)",
+                    "zh-cn": "在（秒）后重置为 false"
+                },
+                "help": {
+                    "en": "0: the state stays true. Otherwise it is set back to false after this time, e.g. for a door opener. The time runs in the browser: closed earlier, the state stays true",
+                    "de": "0: Der Datenpunkt bleibt true. Sonst wird er nach dieser Zeit wieder auf false gesetzt, z.B. für einen Türöffner. Die Zeit läuft im Browser: Wird er vorher geschlossen, bleibt der Datenpunkt true",
+                    "ru": "0: состояние остаётся true. Иначе через это время оно снова устанавливается в false, например для электрозамка двери. Время отсчитывается в браузере: если закрыть его раньше, состояние останется true",
+                    "pt": "0: o estado permanece true. Caso contrário, volta para false após este tempo, por exemplo para um abridor de porta. O tempo corre no navegador: se for fechado antes, o estado permanece true",
+                    "nl": "0: de status blijft true. Anders wordt hij na deze tijd weer op false gezet, bijv. voor een deuropener. De tijd loopt in de browser: wordt die eerder gesloten, dan blijft de status true",
+                    "fr": "0 : l'état reste à true. Sinon il repasse à false après ce délai, par ex. pour une gâche électrique. Le délai court dans le navigateur : s'il est fermé avant, l'état reste à true",
+                    "it": "0: lo stato resta true. Altrimenti torna a false dopo questo tempo, ad es. per un apriporta. Il tempo scorre nel browser: se viene chiuso prima, lo stato resta true",
+                    "es": "0: el estado permanece en true. Si no, vuelve a false tras este tiempo, p. ej. para un abrepuertas. El tiempo corre en el navegador: si se cierra antes, el estado permanece en true",
+                    "pl": "0: stan pozostaje true. W przeciwnym razie po tym czasie jest ponownie ustawiany na false, np. dla elektrozaczepu. Czas jest liczony w przeglądarce: jeśli zostanie zamknięta wcześniej, stan pozostanie true",
+                    "uk": "0: стан залишається true. Інакше через цей час він знову встановлюється в false, наприклад для електрозамка дверей. Час відраховується в браузері: якщо закрити його раніше, стан залишиться true",
+                    "zh-cn": "0：状态保持为 true。否则在此时间后重新设为 false，例如用于开门器。计时在浏览器中进行：若提前关闭浏览器，状态将保持为 true"
+                },
+                "min": 0,
+                "max": 3600,
+                "step": 0.5,
+                "default": 0,
+                "hidden": "!data.camera2ActionLabel || !data.camera2ActionOid"
+            },
             "_action": {
                 "type": "header",
                 "text": {

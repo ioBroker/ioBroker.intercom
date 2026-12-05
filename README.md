@@ -139,7 +139,10 @@ The widget **Phone** registers as a WebRTC subscriber and offers:
 - the **picture of a door camera** (snapshot/MJPEG URL or a state with an image URL, e.g. of the cameras adapter)
   during calls without video, optionally also without a call,
 - a **second camera** (e.g. the driveway): during a call a button in the picture switches between the video of the
-  other party and the two cameras,
+  other party and the two cameras. The second camera can have a station of its own, e.g. the gate: while its picture
+  is shown, the call button calls its number and the action button does its action ("Open gate"), and a call from or
+  to this number starts with its picture. Without a call the picture is switched before calling, with "Show the
+  camera also without a call",
 - **cameras of the frigate adapter** as picture source, selected from the list of the instance: as snapshots over
   ioBroker (works everywhere, also through the cloud) or as live MJPEG stream of its web extension (needs a web
   instance with HTTPS, because the phone page is HTTPS; otherwise the snapshots are used),
@@ -490,7 +493,10 @@ erscheint). Das Widget **Telefon** meldet sich als WebRTC-Teilnehmer an und biet
 - das **Bild einer Türkamera** (Snapshot-/MJPEG-URL oder Datenpunkt mit Bild-URL, z.B. vom cameras-Adapter) bei
   Gesprächen ohne Video, wahlweise auch ohne Anruf,
 - eine **zweite Kamera** (z.B. die Einfahrt): Im Gespräch schaltet eine Taste im Bild zwischen dem Video der
-  Gegenseite und den beiden Kameras um,
+  Gegenseite und den beiden Kameras um. Die zweite Kamera kann eine eigene Sprechstelle haben, z.B. das Tor: Solange
+  ihr Bild angezeigt wird, wählt die Anruf-Taste deren Nummer und die Aktionstaste führt deren Aktion aus („Tor
+  öffnen“); ein Anruf von oder zu dieser Nummer beginnt mit ihrem Bild. Ohne Anruf wird das Bild vor dem Anrufen
+  umgeschaltet, mit „Kamera auch ohne Anruf anzeigen“,
 - **Kameras des frigate-Adapters** als Bildquelle, ausgewählt aus der Liste der Instanz: als Snapshots über
   ioBroker (funktioniert überall, auch über die Cloud) oder als Live-MJPEG-Stream seiner Web-Erweiterung (braucht
   eine Web-Instanz mit HTTPS, weil die Telefonseite HTTPS ist; sonst werden Snapshots verwendet),
@@ -636,6 +642,9 @@ SIP-Nachricht mit auf - nur zur Fehlersuche.
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+- (@GermanBluefox) Phone: the second camera can have a station of its own (number and action button), e.g. the gate: while its picture is shown, the call button calls its number and the action button does its action, and a call from or to this number starts with its picture
+
 ### 0.6.0 (2026-12-05)
 - (@GermanBluefox) Added the registration at a FRITZ!Box as IP phone (tab FRITZ!Box): its door bells and phones ring at a subscriber or group of the adapter, and the subscribers can dial its internal numbers (`**610`, `**9`). States `fritzbox.registered` and `fritzbox.status`; `getCalls` shows the number and name the FRITZ!Box sends, and `answer` works for its calls, too. `pjsip.conf` is now written with mode `0600`
 - (@GermanBluefox) The container uses `ubuntu:26.04` with Asterisk 22 (before: `ubuntu:24.04`, Asterisk 20): after the update the container is created again and installs Asterisk once more, which takes a few minutes

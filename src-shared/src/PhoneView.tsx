@@ -34,6 +34,7 @@ import {
 
 import type { PhoneSnapshot, SipPhone } from '../../src-www/src/SipPhone';
 import { CameraPicture } from './CameraPicture';
+import { pictureState, type PictureSource } from './cameraTargets';
 import type { PhoneHost, PhoneViewOptions } from './phoneSettings';
 import { StreamVideo } from './StreamVideo';
 import { usePhoneDialog, usePhoneSnapshot, type SipPhoneHandle } from './usePhone';
@@ -59,7 +60,8 @@ export interface PhoneViewProps {
     hint?: string;
     /** Page to accept the self-signed certificate of Asterisk */
     certUrl: string;
-    onAction: () => void;
+    /** The action button; `slot` is the camera of the settings whose station the button addresses */
+    onAction: (slot: number) => void;
     /** After "Decline": the other devices of the subscriber stop ringing, too */
     onDecline?: () => void;
 }
@@ -124,9 +126,6 @@ function Panel({ children, sx }: { children: React.ReactNode; sx?: object }): Re
     );
 }
 
-/** What the picture area shows: the video of the other party or one of the cameras (`camera0`, `camera1`) */
-type PictureSource = 'remote' | `camera${number}`;
-
 type FabColor = 'default' | 'primary' | 'success' | 'error';
 
 /** Round button of the test page, the main ones with a glow */
@@ -177,20 +176,24 @@ function PhoneBody(
     const [chosenSource, setChosenSource] = useState<PictureSource | null>(null);
 
     const preview = !!props.preview;
-    const target = (options.showKeypad ? number : '') || options.number;
     const inCall = snap.call === 'incall';
     const registered = snap.registration === 'registered';
-    const showCameras = snap.call !== 'none' || options.cameraAlways;
-    const sources: PictureSource[] = [];
-    if (snap.remoteVideo && snap.call !== 'none') {
-        sources.push('remote');
-    }
-    if (showCameras) {
-        options.cameras.forEach((_camera, i) => sources.push(`camera${i}`));
-    }
-    const source = chosenSource && sources.includes(chosenSource) ? chosenSource : sources[0] || null;
+    const { sources, source, camera } = pictureState({
+        cameras: options.cameras,
+        call: snap.call,
+        remoteVideo: snap.remoteVideo,
+        cameraAlways: options.cameraAlways,
+        peerNumber: snap.peerNumber,
+        chosen: chosenSource,
+    });
+    // the station at the camera shown: its number for the call button, its action during a call
+    const station = options.cameras[camera] || null;
+    const stationNumber = station ? station.number : options.number;
+    const numberLabel = station ? station.numberLabel : options.numberLabel;
+    const actionLabel = station ? station.actionLabel : options.actionLabel;
+    const target = (options.showKeypad ? number : '') || stationNumber;
 
-    // every call starts with the first picture again
+    // every call starts with the picture of its station again
     useEffect(() => {
         if (snap.call === 'incoming' || snap.call === 'calling') {
             setChosenSource(null);
@@ -249,7 +252,7 @@ function PhoneBody(
         picture = (
             <CameraPicture
                 key={source}
-                source={options.cameras[Number(source.substring('camera'.length))]}
+                source={options.cameras[Number(source.substring('camera'.length))].source}
                 host={props.host}
                 large={large}
                 alt={t('camera')}
@@ -494,7 +497,7 @@ function PhoneBody(
                         <TextField
                             variant="standard"
                             value={number}
-                            placeholder={options.number || t('number')}
+                            placeholder={stationNumber || t('number')}
                             onChange={e => setNumber(e.target.value.replace(/[^0-9*#+]/g, ''))}
                             onKeyDown={e => {
                                 if (e.key === 'Enter' && target) {
@@ -613,7 +616,7 @@ function PhoneBody(
                     {snap.call === 'none' ? (
                         <>
                             <RoundFab
-                                title={!options.showKeypad && options.numberLabel ? options.numberLabel : t('call')}
+                                title={!options.showKeypad && numberLabel ? numberLabel : t('call')}
                                 color="success"
                                 size={fabBig}
                                 glow
@@ -700,13 +703,13 @@ function PhoneBody(
                             >
                                 <DialpadIcon />
                             </RoundFab>
-                            {options.actionLabel ? (
+                            {actionLabel ? (
                                 <RoundFab
-                                    title={options.actionLabel}
+                                    title={actionLabel}
                                     color="primary"
                                     size={fabSmall}
                                     glow
-                                    onClick={props.onAction}
+                                    onClick={() => props.onAction(station?.slot ?? 0)}
                                 >
                                     <ActionIcon />
                                 </RoundFab>

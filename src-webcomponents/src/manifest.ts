@@ -267,6 +267,30 @@ export function buildManifest(texts: ManifestTexts): WebComponentManifest {
 
                 _camera2: { type: 'header', text: word('group_camera2') },
                 ...cameraItems(word, 'camera2', 'camera2_url_tooltip'),
+                camera2Number: { type: 'text', label: word('camera2_number'), help: word('camera2_number_tooltip') },
+                camera2NumberLabel: { type: 'text', label: word('number_label'), hidden: '!data.camera2Number' },
+                camera2ActionLabel: {
+                    type: 'text',
+                    label: word('camera2_action_label'),
+                    help: word('camera2_action_label_tooltip'),
+                },
+                camera2ActionDtmf: { type: 'text', label: word('action_dtmf'), hidden: '!data.camera2ActionLabel' },
+                camera2ActionOid: {
+                    type: 'objectId',
+                    types: 'state',
+                    label: word('action_oid'),
+                    hidden: '!data.camera2ActionLabel',
+                },
+                camera2ActionReset: {
+                    type: 'number',
+                    label: word('action_reset'),
+                    help: word('action_reset_tooltip'),
+                    min: 0,
+                    max: 3600,
+                    step: 0.5,
+                    default: 0,
+                    hidden: '!data.camera2ActionLabel || !data.camera2ActionOid',
+                },
 
                 _action: { type: 'header', text: word('group_action') },
                 actionLabel: { type: 'text', label: word('action_label'), help: word('action_label_tooltip') },

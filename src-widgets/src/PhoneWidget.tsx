@@ -56,6 +56,12 @@ interface PhoneRxData {
     camera2FrigateCamera: string;
     camera2FrigateMode: FrigateMode;
     camera2Refresh: number | string;
+    camera2Number: string;
+    camera2NumberLabel: string;
+    camera2ActionLabel: string;
+    camera2ActionDtmf: string;
+    camera2ActionOid: string;
+    camera2ActionReset: number | string;
     actionLabel: string;
     actionDtmf: string;
     actionOid: string;
@@ -178,7 +184,7 @@ function PhoneWidgetBody({ host, settings, editMode, hint, t }: PhoneWidgetBodyP
             problem={problem ? t(problem) : ''}
             hint={hint}
             certUrl={certUrl}
-            onAction={() => runAction(host, handle?.phone || null, settings)}
+            onAction={slot => runAction(host, handle?.phone || null, settings, slot)}
             onDecline={() => declineEverywhere(host, settings)}
         />
     );
@@ -290,7 +296,34 @@ export default class PhoneWidget extends (window.visRxWidget as typeof VisRxWidg
                 {
                     name: 'camera2',
                     label: 'group_camera2',
-                    fields: cameraFields('camera2', 'camera2_url_tooltip'),
+                    fields: [
+                        ...cameraFields('camera2', 'camera2_url_tooltip'),
+                        { name: 'camera2Number', label: 'camera2_number', tooltip: 'camera2_number_tooltip' },
+                        { name: 'camera2NumberLabel', label: 'number_label', hidden: '!data.camera2Number' },
+                        {
+                            name: 'camera2ActionLabel',
+                            label: 'camera2_action_label',
+                            tooltip: 'camera2_action_label_tooltip',
+                        },
+                        { name: 'camera2ActionDtmf', label: 'action_dtmf', hidden: '!data.camera2ActionLabel' },
+                        {
+                            name: 'camera2ActionOid',
+                            label: 'action_oid',
+                            type: 'id',
+                            hidden: '!data.camera2ActionLabel',
+                        },
+                        {
+                            name: 'camera2ActionReset',
+                            label: 'action_reset',
+                            type: 'number',
+                            min: 0,
+                            max: 3600,
+                            step: 0.5,
+                            default: 0,
+                            tooltip: 'action_reset_tooltip',
+                            hidden: '!data.camera2ActionLabel || !data.camera2ActionOid',
+                        },
+                    ],
                 },
                 {
                     name: 'action',

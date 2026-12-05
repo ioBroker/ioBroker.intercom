@@ -239,6 +239,47 @@ export class IntercomPhoneComponent extends WidgetGeneric<IntercomComponentState
 
                     _camera2: { type: 'header', text: label('group_camera2'), size: 5, sm: 12 },
                     ...cameraItems('camera2', 'camera2_url_tooltip'),
+                    camera2Number: {
+                        type: 'text',
+                        label: label('camera2_number'),
+                        help: label('camera2_number_tooltip'),
+                        sm: 6,
+                    },
+                    camera2NumberLabel: {
+                        type: 'text',
+                        label: label('number_label'),
+                        hidden: '!data.camera2Number',
+                        sm: 6,
+                    },
+                    camera2ActionLabel: {
+                        type: 'text',
+                        label: label('camera2_action_label'),
+                        help: label('camera2_action_label_tooltip'),
+                        sm: 12,
+                    },
+                    camera2ActionDtmf: {
+                        type: 'text',
+                        label: label('action_dtmf'),
+                        hidden: '!data.camera2ActionLabel',
+                        sm: 6,
+                    },
+                    camera2ActionOid: {
+                        type: 'objectId',
+                        label: label('action_oid'),
+                        hidden: '!data.camera2ActionLabel',
+                        sm: 6,
+                    },
+                    camera2ActionReset: {
+                        type: 'number',
+                        label: label('action_reset'),
+                        help: label('action_reset_tooltip'),
+                        min: 0,
+                        max: 3600,
+                        step: 0.5,
+                        default: 0,
+                        hidden: '!data.camera2ActionLabel || !data.camera2ActionOid',
+                        sm: 6,
+                    },
 
                     _action: { type: 'header', text: label('group_action'), size: 5, sm: 12 },
                     actionLabel: {
@@ -363,7 +404,7 @@ function TileBody({ host, settings, size, onActiveChange }: TileBodyProps): Reac
         t,
         problem: problem ? t(problem) : '',
         certUrl,
-        onAction: () => runAction(host, handle?.phone || null, settings),
+        onAction: (slot: number) => runAction(host, handle?.phone || null, settings, slot),
         onDecline: () => declineEverywhere(host, settings),
     };
 

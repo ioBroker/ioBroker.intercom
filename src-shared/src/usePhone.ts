@@ -82,6 +82,7 @@ const OFFLINE: PhoneSnapshot = {
     extension: '',
     call: 'none',
     peer: '',
+    peerNumber: '',
     callStart: 0,
     lastCallEnd: '',
     muted: false,

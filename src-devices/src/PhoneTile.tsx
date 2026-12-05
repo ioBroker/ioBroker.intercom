@@ -84,7 +84,7 @@ export function PhoneTile({
     }
 
     // no room to switch: the first configured camera
-    const camera = options.cameras[0];
+    const camera = options.cameras[0]?.source;
     const showCamera = size === '2x1' && !!camera && (options.cameraAlways || inCall);
     // a 2x½ tile is a row; the other ones have the icon at the top and the text at the bottom
     const avatarSize = row ? 'max(28px, 7cqi)' : size === '2x1' ? 'max(44px, 15cqi)' : 'max(44px, 30cqi)';

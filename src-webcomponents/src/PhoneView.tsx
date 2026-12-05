@@ -9,6 +9,7 @@
 import { useEffect, useState, type JSX, type ReactNode } from 'react';
 
 import { CameraPicture } from '../../src-shared/src/CameraPicture';
+import { pictureState, type PictureSource } from '../../src-shared/src/cameraTargets';
 import type { PhoneHost, PhoneViewOptions } from '../../src-shared/src/phoneSettings';
 import { StreamVideo } from '../../src-shared/src/StreamVideo';
 import { usePhoneSnapshot, type SipPhoneHandle } from '../../src-shared/src/usePhone';
@@ -32,7 +33,8 @@ export interface PhoneViewProps {
     problem: string;
     /** Page to accept the self-signed certificate of Asterisk */
     certUrl: string;
-    onAction: () => void;
+    /** The action button; `slot` is the camera of the settings whose station the button addresses */
+    onAction: (slot: number) => void;
     /** After "Decline": the other devices of the subscriber stop ringing, too */
     onDecline: () => void;
     /** A click on the tile: the phone in a dialog */
@@ -54,9 +56,6 @@ const KEYS: [string, string][] = [
     ['0', '+'],
     ['#', ''],
 ];
-
-/** What the picture area shows: the video of the other party or one of the cameras (`camera0`, `camera1`) */
-type PictureSource = 'remote' | `camera${number}`;
 
 type FabColor = 'default' | 'primary' | 'success' | 'error';
 
@@ -113,7 +112,7 @@ export function PhoneView(props: PhoneViewProps): JSX.Element {
     const [chosenSource, setChosenSource] = useState<PictureSource | null>(null);
     const [lastCall, setLastCall] = useState(snap.call);
 
-    // every call starts with the first picture again
+    // every call starts with the picture of its station again
     if (snap.call !== lastCall) {
         setLastCall(snap.call);
         if (snap.call === 'incoming' || snap.call === 'calling') {
@@ -121,18 +120,22 @@ export function PhoneView(props: PhoneViewProps): JSX.Element {
         }
     }
 
-    const target = (options.showKeypad ? number : '') || options.number;
     const inCall = snap.call === 'incall';
     const registered = snap.registration === 'registered';
-    const showCameras = snap.call !== 'none' || options.cameraAlways;
-    const sources: PictureSource[] = [];
-    if (snap.remoteVideo && snap.call !== 'none') {
-        sources.push('remote');
-    }
-    if (showCameras) {
-        options.cameras.forEach((_camera, i) => sources.push(`camera${i}`));
-    }
-    const source = chosenSource && sources.includes(chosenSource) ? chosenSource : sources[0] || null;
+    const { sources, source, camera } = pictureState({
+        cameras: options.cameras,
+        call: snap.call,
+        remoteVideo: snap.remoteVideo,
+        cameraAlways: options.cameraAlways,
+        peerNumber: snap.peerNumber,
+        chosen: chosenSource,
+    });
+    // the station at the camera shown: its number for the call button, its action during a call
+    const station = options.cameras[camera] || null;
+    const stationNumber = station ? station.number : options.number;
+    const numberLabel = station ? station.numberLabel : options.numberLabel;
+    const actionLabel = station ? station.actionLabel : options.actionLabel;
+    const target = (options.showKeypad ? number : '') || stationNumber;
 
     const press = (key: string): void => {
         phone?.pressKey(key);
@@ -184,7 +187,7 @@ export function PhoneView(props: PhoneViewProps): JSX.Element {
         picture = (
             <CameraPicture
                 key={source}
-                source={options.cameras[Number(source.substring('camera'.length))]}
+                source={options.cameras[Number(source.substring('camera'.length))].source}
                 host={props.host}
                 large={props.layout === 'dialog'}
                 alt={word('camera')}
@@ -315,7 +318,7 @@ export function PhoneView(props: PhoneViewProps): JSX.Element {
                             type="text"
                             inputMode="numeric"
                             value={number}
-                            placeholder={options.number || word('number')}
+                            placeholder={stationNumber || word('number')}
                             aria-label={word('number')}
                             onChange={e => setNumber(e.target.value.replace(/[^0-9*#+]/g, ''))}
                             onKeyDown={e => {
@@ -385,7 +388,7 @@ export function PhoneView(props: PhoneViewProps): JSX.Element {
                     {snap.call === 'none' ? (
                         <>
                             <Fab
-                                title={!options.showKeypad && options.numberLabel ? options.numberLabel : word('call')}
+                                title={!options.showKeypad && numberLabel ? numberLabel : word('call')}
                                 color="success"
                                 big
                                 glow
@@ -460,13 +463,13 @@ export function PhoneView(props: PhoneViewProps): JSX.Element {
                                 icon="dialpad"
                                 onClick={() => setKeypadInCall(v => !v)}
                             />
-                            {options.actionLabel ? (
+                            {actionLabel ? (
                                 <Fab
-                                    title={options.actionLabel}
+                                    title={actionLabel}
                                     color="primary"
                                     glow
                                     icon="action"
-                                    onClick={props.onAction}
+                                    onClick={() => props.onAction(station?.slot ?? 0)}
                                 />
                             ) : null}
                         </>

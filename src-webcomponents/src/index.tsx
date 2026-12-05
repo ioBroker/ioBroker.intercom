@@ -275,9 +275,9 @@ class IntercomPhoneElement extends IobWebComponent<PhoneElementSettings> {
             word: (key: WordKey) => word(key, lang),
             problem: problem ? word(problem, lang) : '',
             certUrl: preview ? '' : this.#resolved.certUrl,
-            onAction: () => {
+            onAction: slot => {
                 if (!this.editMode) {
-                    runAction(this.#host, this.#handle?.phone || null, settings);
+                    runAction(this.#host, this.#handle?.phone || null, settings, slot);
                 }
             },
             onDecline: () => {

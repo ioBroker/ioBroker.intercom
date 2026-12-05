@@ -3,6 +3,7 @@
  */
 import type { Ringtone, RingtoneKind } from '../../src-www/src/SipPhone';
 import { pressActionState, resetSeconds } from './actionState';
+import { actionOf, cameraTarget, type CameraTarget } from './cameraTargets';
 import { watchStateOf } from './cameraWatch';
 import type { PhoneConfig } from './phoneRegistry';
 
@@ -47,6 +48,14 @@ export interface PhoneSettings {
     camera2FrigateCamera?: string;
     camera2FrigateMode?: FrigateMode;
     camera2Refresh?: number | string;
+    /** Number of the station at the second camera, called while its picture is shown; empty: `number` */
+    camera2Number?: string;
+    camera2NumberLabel?: string;
+    /** Action button while the second picture is shown; empty: the action button below */
+    camera2ActionLabel?: string;
+    camera2ActionDtmf?: string;
+    camera2ActionOid?: string;
+    camera2ActionReset?: number | string;
     actionLabel?: string;
     actionDtmf?: string;
     actionOid?: string;
@@ -91,6 +100,11 @@ export type CameraSource =
           refresh: number;
       };
 
+/** A configured camera and the station at it */
+export interface PhoneCamera extends CameraTarget {
+    source: CameraSource;
+}
+
 /** The settings shown by the phone, not the ones that make another phone */
 export interface PhoneViewOptions {
     /** Title in the header, empty: "Phone" */
@@ -109,7 +123,7 @@ export interface PhoneViewOptions {
     /** Open a dialog for calls */
     popup: boolean;
     /** The configured cameras, the first and the second one; switchable during a call */
-    cameras: CameraSource[];
+    cameras: PhoneCamera[];
     /** Show the camera also without a call */
     cameraAlways: boolean;
     /** Extra button during a call, e.g. to open the door */
@@ -203,6 +217,32 @@ export function getViewOptions(
 ): PhoneViewOptions {
     const video = flag(settings.video, true);
     const useCamera = video && flag(settings.useCamera, false);
+    const sources = [
+        getCameraSource(
+            {
+                source: settings.cameraSource,
+                url: settings.cameraUrl,
+                oid: settings.cameraOid,
+                frigateInstance: settings.cameraFrigateInstance,
+                frigateCamera: settings.cameraFrigateCamera,
+                frigateMode: settings.cameraFrigateMode,
+                refresh: settings.cameraRefresh,
+            },
+            cameraValue,
+        ),
+        getCameraSource(
+            {
+                source: settings.camera2Source,
+                url: settings.camera2Url,
+                oid: settings.camera2Oid,
+                frigateInstance: settings.camera2FrigateInstance,
+                frigateCamera: settings.camera2FrigateCamera,
+                frigateMode: settings.camera2FrigateMode,
+                refresh: settings.camera2Refresh,
+            },
+            camera2Value,
+        ),
+    ];
     return {
         title: String(settings.title || ''),
         number: String(settings.number || '').trim(),
@@ -212,32 +252,8 @@ export function getViewOptions(
         useCamera,
         sendCamera: useCamera && flag(settings.sendCamera, false),
         popup: flag(settings.popup, true),
-        cameras: [
-            getCameraSource(
-                {
-                    source: settings.cameraSource,
-                    url: settings.cameraUrl,
-                    oid: settings.cameraOid,
-                    frigateInstance: settings.cameraFrigateInstance,
-                    frigateCamera: settings.cameraFrigateCamera,
-                    frigateMode: settings.cameraFrigateMode,
-                    refresh: settings.cameraRefresh,
-                },
-                cameraValue,
-            ),
-            getCameraSource(
-                {
-                    source: settings.camera2Source,
-                    url: settings.camera2Url,
-                    oid: settings.camera2Oid,
-                    frigateInstance: settings.camera2FrigateInstance,
-                    frigateCamera: settings.camera2FrigateCamera,
-                    frigateMode: settings.camera2FrigateMode,
-                    refresh: settings.camera2Refresh,
-                },
-                camera2Value,
-            ),
-        ].filter((camera): camera is CameraSource => !!camera),
+        // the slot stays with the camera: without a first one, the second is the only one in the list
+        cameras: sources.flatMap((source, slot) => (source ? [{ ...cameraTarget(settings, slot), source }] : [])),
         cameraAlways: flag(settings.cameraAlways, false),
         actionLabel: String(settings.actionLabel || ''),
     };
@@ -299,17 +315,26 @@ export function declineEverywhere(host: PhoneHost, settings: PhoneSettings): voi
     }
 }
 
-/** The action button during a call, e.g. "Open door": DTMF tones and/or a state set to true, maybe only for a while */
+/**
+ * The action button during a call, e.g. "Open door": DTMF tones and/or a state set to true, maybe only for a while
+ *
+ * @param host - the states of ioBroker
+ * @param phone - sends the tones to the other party
+ * @param settings - of the widget
+ * @param slot - the camera whose picture is shown: 1, the second one, has maybe an action of its own
+ */
 export function runAction(
     host: PhoneHost,
     phone: { sendDtmf(tones: string): void } | null,
     settings: PhoneSettings,
+    slot = 0,
 ): void {
-    if (settings.actionDtmf) {
-        phone?.sendDtmf(String(settings.actionDtmf));
+    const action = actionOf(settings, slot);
+    if (action.dtmf) {
+        phone?.sendDtmf(action.dtmf);
     }
-    const id = stateId(settings.actionOid);
+    const id = stateId(action.oid);
     if (id) {
-        pressActionState(host, id, resetSeconds(settings.actionReset));
+        pressActionState(host, id, resetSeconds(action.reset));
     }
 }

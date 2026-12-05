@@ -59,7 +59,7 @@ function ServicePhoneDialog(props: {
             t={t}
             problem=""
             certUrl={certUrl}
-            onAction={() => runAction(host, handle?.phone || null, settings)}
+            onAction={slot => runAction(host, handle?.phone || null, settings, slot)}
             onDecline={() => declineEverywhere(host, settings)}
         />
     );
