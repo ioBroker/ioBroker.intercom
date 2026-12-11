@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "intercom",
-    "version": "0.7.1",
+    "version": "0.7.2",
     "news": {
+      "0.7.2": {
+        "en": "Asterisk no longer loads `res_stir_shaken`, `res_pjsip_stir_shaken` and `pbx_ael`, and the sample `users.conf` is removed: their sample configurations only produced warnings at every start. The container restarts once after the update\nREADME: Docker installed after ioBroker needs `iob fix` and `iob restart`",
+        "de": "Asterisk lädt nicht mehr `res_stir_shaken`, `res_pjsip_stir_shaken` und `pbx_ael` und das Beispiel `users.conf` wurde entfernt: Ihre Beispielkonfigurationen warnten nur bei jedem Start. Der Container startet nach dem Update neu\nREADME: Docker installiert, nachdem ioBroker iob fix und iob restart braucht",
+        "ru": "Asterisk больше не загружает `res_stir_shaken`, `res_pjsip_stir_shaken` и `pbx_ael`, а образец `users.conf` удален: их примеры конфигураций выдавали предупреждения только при каждом запуске. Контейнер перезапускается один раз после обновления\nREADME: Docker, установленный после того, как IOBroker нуждается в «исправлении работы» и «перезапуске работы»",
+        "pt": "O Asterisk não carrega mais `res_stir_shaken`, `res_pjsip_stir_shaken` e `pbx_ael`, e a amostra `users.conf` é removida: suas configurações só produzem avisos a cada início. O contêiner reinicia após a atualização\nREADME: Docker instalado após IOBroker precisa de `iob fix` e `iob restart`",
+        "nl": "Asterisk laadt niet langer `res_stir_shaken`, `res_pjsip_stir_shaken` en `pbx_ael`, en het voorbeeld `users.conf` wordt verwijderd: hun voorbeeldconfiguraties leverden alleen waarschuwingen op bij elke start. De container wordt één keer opnieuw gestart na de update\nREADME: Docker is geïnstalleerd nadat IOBroker `iob fix` en `iob herstart` nodig heeft",
+        "fr": "Asterisk ne charge plus « res_stir_shaken », « res_pjsip_stir_shaken » et « pbx_ael », et le sample « users.conf » est supprimé : leurs exemples de configuration ne produisaient que des avertissements à chaque démarrage. Le conteneur redémarre après la mise à jour\nREADME : Docker a été installé après qu'IOBroker ait besoin de « iob fix » et « iob restart »",
+        "it": "Asterisk non carica più res_stir_shaken`, `res_pjsip_stir_shaken` e `pbx_ael` e l'esempio `users.conf` viene rimosso: le loro configurazioni generavano solo avvisi ad ogni avvio. Il container si riavvia dopo l'aggiornamento\nREADME: Docker installato dopo IOBroker per `iob fix` e `iob restart`",
+        "es": "Asterisk ya no carga `res_stir_shaken`, `res_pjsip_stir_shaken` y `pbx_ael`, y se elimina el ejemplo de `users.conf`: sus configuraciones de ejemplo solo producían avisos al principio. El contenedor se reinicia tras la actualización\nREADME: Docker se instala después de que IOBroker necesite «iob fix» e «iob restart»",
+        "pl": "Asterisk przestaje ładować `res_stir_shaken`, `res_pjsip_stir_shaken` i `pbx_ael`, a próbka `users.conf` jest usuwana: ich przykładowe konfiguracje generowały tylko ostrzeżenia na każdym początku. Kontener uruchamia się ponownie raz po aktualizacji\nREADME: Docker zainstalowany po tym, jak ioBroker potrzebuje `iob fix` i `iob restart'",
+        "uk": "Зірочка більше не завантажує `res_stir_shaken`, `res_pjsip_stir_shaken` і `pbx_ael`, а зразок `users.conf` видаляється: їх зразкові конфігурації створювали лише попередження при кожному запуску. Контейнер перезавантажується один раз після оновлення\nREADME: Docker встановлений після того, як IObroker потребує `iob fix` та ``iob перезавантаження`",
+        "zh-cn": "Asterisk 不再加载 “res_stir_shaken”、“res_pjsip_stir_shaken” 和 “pbx_ael”，样本 “users.conf” 已删除：它们的示例配置仅在每次启动时都会产生警告。更新后容器重新启动一次\n自述文件：在 ioBroker 需要 “iob 修复” 和 “iob 重启” 之后安装的 Docker"
+      },
       "0.7.1": {
         "en": "Phone: the number of the second camera takes several numbers separated by commas, e.g. one per bell button of a door station: the call button calls the first one, a call from any of them shows the picture",
         "de": "Telefon: Bei der zweiten Kamera lassen sich mehrere Nummern mit Komma getrennt eintragen, z.B. eine pro Klingeltaste einer Sprechstelle: Die Anruf-Taste wählt die erste, ein Anruf von jeder zeigt das Bild",
@@ -80,19 +93,6 @@
         "pl": "Dodano krótką formę manifestów komponentów internetowych (tag, nazwa, ikona, rozmiar) do `common.webComponents`, aby hosty takie jak Aura mogli wymienić komponenty przed zainstalowaniem adaptera; kompilacja zapisuje go za pomocą `iob-web-components sync-io-package`\nWybieralny dzwonek: kilka wbudowanych dźwięków, cichy lub własny plik audio\nStan przycisku akcji może wrócić do `false` po kilku sekundach\nKomunikat `help` dla agentów AI (np. ioBroker.pi-agent), zadeklarowany w `common.supportedMessages.help`\nWiadomości `getSubscribers`, `getCalls`, `call`, `answer` (z DTMF, np. w celu otwarcia drzwi), `transfer` i `hangup`: wywołania ze skryptów i agentów AI; po aktualizacji kontener Asterisk uruchamia się raz ponownie (nowe prawa interfejsu menedżera)",
         "uk": "Додано коротку форму маніфестів веб-компонента (тег, ім'я, піктограма, розмір) до `common.webComponents`, щоб такі хости, як Aura, могли перелічити компоненти до встановлення адаптера; збірка записує його за допомогою `iob-web-components sync-io-package`\nВибір мелодії дзвінка: кілька вбудованих тонів, беззвучний або власний аудіофайл\nСтан кнопки дії може повернутися до `false` через кілька секунд\nПовідомлення `help` для агентів штучного інтелекту (наприклад, ioBroker.pi-agent), оголошене в `common.supportedMessages.help`\nПовідомлення `getSubscribers`, `getCalls`, `call`, `answer` (з DTMF, наприклад, щоб відкрити двері), `transfer` та `hangup`: виклики від скриптів та агентів AI; після оновлення контейнер Asterisk перезавантажується один раз (нові права інтерфейсу менеджера)",
         "zh-cn": "将 Web 组件清单（标签、名称、图标、大小）的简写形式添加到 `common.webComponents` 中，这样像 Aura 这样的主机就可以在安装适配器之前列出组件；该版本使用 `iob-web-components sync-io-package` 写入组件\n可选铃声：多种内置铃声、静音或自己的音频文件\n操作按钮的状态可以在几秒钟后恢复到 `false`\n面向 AI 代理（例如 ioBroker.pi-agent）的消息 `help`，在 `common.supportedMessages.help` 中声明\n消息 `getSubscribers`、`getCalls`、`call`、`answer`（带 DTMF，例如用于开门）、`transfer` 和 `hangup`：供脚本和 AI 代理控制通话；更新后 Asterisk 容器会重启一次（管理接口的新权限）"
-      },
-      "0.3.0": {
-        "en": "Added the web component `iob-intercom-phone` (the phone) for Aura and other hosts (`common.webComponents`)",
-        "de": "Webkomponente `iob-intercom-phone` (Telefon) für Aura und andere Hosts hinzugefügt (`common.webComponents`)",
-        "ru": "Добавлен веб-компонент `iob-intercom-phone` (телефон) для Aura и других хостов (`Common.webcomponents`)",
-        "pt": "Adicionado o componente web `iob-intercom-phone` para Aura e outros hosts (`common.webComponents`)",
-        "nl": "De webcomponent `iob-intercom-phone` (de telefoon) toegevoegd voor Aura en andere hosts (`Common.WebComponents`)",
-        "fr": "Ajout du composant Web « iob-intercom-phone » (le téléphone) pour Aura et les autres hôtes (« common.WebComponents »)",
-        "it": "Aggiunto il componente web `iob-intercom-phone` per Aura e altri host (`Common.WebComponents`)",
-        "es": "Ha añadido el componente web «iob-intercom-phone» (el teléfono) para Aura y otros hosts (`Common.WebComponents`)",
-        "pl": "Dodano komponent internetowy „iob-intercom-phone” (telefon) dla Aura i innych hostów (`common.webcomponents`)",
-        "uk": "Додано веб-компонент `iob-intercom-phone` (телефон) для Aura та інших хостів (`Common.WebComponents`)",
-        "zh-cn": "为 Aura 和其他主机（`common.webComponents`）添加了网络组件 `iob-intercom-phone`（电话）"
       }
     },
     "titleLang": {

@@ -656,7 +656,7 @@ SIP-Nachricht mit auf - nur zur Fehlersuche.
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 0.7.2 (2026-12-11)
 - (@GermanBluefox) Asterisk no longer loads `res_stir_shaken`, `res_pjsip_stir_shaken` and `pbx_ael`, and the sample `users.conf` is removed: their sample configurations only produced warnings at every start. The container restarts once after the update
 - (@GermanBluefox) README: Docker installed after ioBroker needs `iob fix` and `iob restart`
 
