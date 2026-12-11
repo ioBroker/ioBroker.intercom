@@ -126,12 +126,16 @@ describe('generateConfig', () => {
             'res_hep_pjsip',
             'res_phoneprov',
             'res_pjsip_phoneprov_provider',
+            'res_stir_shaken',
+            'res_pjsip_stir_shaken',
+            'pbx_ael',
         ]) {
             assert.match(modules, new RegExp(`^noload => ${mod}\\.so$`, 'm'), mod);
         }
         const start = generateConfig(config(), secrets).files['start.sh'];
         assert.ok(start.includes('asterisk-moh-opsound-gsm'), 'music on hold is installed');
         assert.ok(start.includes("printf '[general]\\nenabled = no\\n' > /etc/asterisk/ari.conf"), 'ARI is disabled');
+        assert.ok(start.includes('rm -f /etc/asterisk/users.conf'), 'the deprecated sample users.conf is removed');
     });
 
     it('every config file starts with the header', () => {

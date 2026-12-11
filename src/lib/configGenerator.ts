@@ -696,6 +696,12 @@ function genModules(): string {
         'noload => app_getcpeid.so',
         'noload => res_adsi.so',
         'noload => app_macro.so',
+        // Caller ID attestation of US carriers: the sample stir_shaken.conf only produces warnings.
+        // The PJSIP part needs res_stir_shaken and would fail to load without it
+        'noload => res_stir_shaken.so',
+        'noload => res_pjsip_stir_shaken.so',
+        // The dialplan is extensions.conf; the sample extensions.ael calls macros that do not exist
+        'noload => pbx_ael.so',
         '',
     ].join('\n');
 }
@@ -775,6 +781,8 @@ fi
 
 # ARI (REST interface) is not used: disabled, otherwise it complains about missing users
 printf '[general]\\nenabled = no\\n' > /etc/asterisk/ari.conf
+# users.conf is not used and deprecated: pbx_config warns about it as long as the sample file exists
+rm -f /etc/asterisk/users.conf
 
 # The configuration files of Asterisk only include the generated files
 for f in http pjsip rtp extensions manager modules logger; do

@@ -35,6 +35,9 @@ Classic SIP phones and door intercoms (UDP) are supported as well.
 - js-controller 7 or newer, admin 8 or newer, Node.js 22.19 or newer
 - For the Docker mode: **Linux** with Docker. The container uses **host networking**
   (Docker Desktop on Windows/macOS does not support it).
+- Docker installed after ioBroker: run `iob fix` and then `iob restart`. Only then is the user `iobroker` in the
+  group `docker` and allowed to run `sudo docker` without a password, and only a restarted ioBroker uses that
+  (`id iobroker` must list `docker`).
 - If ioBroker itself runs in a container, the configuration directory must be a path that exists on the
   Docker host as well.
 
@@ -331,6 +334,9 @@ dropped (never errors) and counted in a warning.
 
 - **The test page does not open**: Asterisk is still being installed. Look at the container log
   (`docker logs iob_intercom_0_asterisk`).
+- **`Cannot pull image ... sudo: a password is required`** or **`The container name ... is already in use`**:
+  ioBroker has no access to Docker yet, typically because Docker was installed after ioBroker. Run `iob fix` and
+  `iob restart` (see Requirements).
 - **Registration fails with code 1006 / WebSocket error**: the browser has not accepted the certificate yet,
   or the address is not in the certificate.
 - **Call connects but no audio**: UDP `10000-20000` is blocked by a firewall, or the network of the clients is
@@ -386,6 +392,9 @@ zwischen Client und Asterisk. Klassische SIP-Telefone und Türsprechanlagen (UDP
 - js-controller 7 oder neuer, Admin 8 oder neuer, Node.js 22.19 oder neuer
 - Für den Docker-Modus: **Linux** mit Docker. Der Container nutzt das **Host-Netzwerk**
   (Docker Desktop unter Windows/macOS unterstützt das nicht).
+- Docker nach ioBroker installiert: `iob fix` und danach `iob restart` ausführen. Erst dann ist der Benutzer
+  `iobroker` in der Gruppe `docker` und darf `sudo docker` ohne Kennwort aufrufen, und erst ein neu gestarteter
+  ioBroker nutzt das (`id iobroker` muss `docker` enthalten).
 - Läuft ioBroker selbst in einem Container, muss das Konfigurationsverzeichnis ein Pfad sein, den es auch auf
   dem Docker-Host gibt.
 
@@ -625,6 +634,9 @@ SIP-Nachricht mit auf - nur zur Fehlersuche.
 
 - **Testseite öffnet nicht**: Asterisk wird noch installiert. Container-Log ansehen
   (`docker logs iob_intercom_0_asterisk`).
+- **`Cannot pull image ... sudo: Ein Passwort ist notwendig`** oder **`The container name ... is already in use`**:
+  ioBroker hat noch keinen Zugriff auf Docker, meist weil Docker nach ioBroker installiert wurde. `iob fix` und
+  `iob restart` ausführen (siehe Voraussetzungen).
 - **Registrierung schlägt fehl (Code 1006 / WebSocket-Fehler)**: Der Browser hat das Zertifikat noch nicht
   akzeptiert, oder die Adresse steht nicht im Zertifikat.
 - **Verbindung steht, aber kein Ton**: UDP `10000-20000` wird von einer Firewall blockiert, oder das Netz der
@@ -644,6 +656,10 @@ SIP-Nachricht mit auf - nur zur Fehlersuche.
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+- (@GermanBluefox) Asterisk no longer loads `res_stir_shaken`, `res_pjsip_stir_shaken` and `pbx_ael`, and the sample `users.conf` is removed: their sample configurations only produced warnings at every start. The container restarts once after the update
+- (@GermanBluefox) README: Docker installed after ioBroker needs `iob fix` and `iob restart`
+
 ### 0.7.1 (2026-12-05)
 - (@GermanBluefox) Phone: the number of the second camera takes several numbers separated by commas, e.g. one per bell button of a door station: the call button calls the first one, a call from any of them shows the picture
 
